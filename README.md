@@ -10,14 +10,14 @@ Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 41 tests unitaires (logique métier)
+npm test         # 42 tests unitaires (logique métier)
 npm run build    # build PWA offline-first → dist/
 ```
 
 ## Lancer / installer
 
 - Sur téléphone : ouvrir l'URL (dev ou Pages) → « Ajouter à l'écran d'accueil » → mode standalone, offline après première visite.
-- Données 100% locales (IndexedDB), export JSON depuis l'onglet Stats.
+- Données 100% locales (IndexedDB), export JSON depuis l'onglet Stats. Onglet **Réglages** : poids de corps, lests et ratios `(PDC + lest) / PDC`, et « Tout effacer » pour repartir de S1 (double confirmation ; pense à exporter avant).
 
 ## Déployer sur GitHub Pages
 
@@ -55,14 +55,14 @@ src/
     ReadinessSheet.tsx   deadhang poutre + tractions + ressenti (dimanche, 5 min)
     BilanSheet.tsx       8 tests initiaux → facteur limitant (avant le programme)
     Stats.tsx            calendrier 14 j, jauges, porte 7a, historique, export JSON
-tests/lib.test.ts        41 tests : surmenage, readiness, 7a, générateur, analyse
+tests/lib.test.ts        42 tests : surmenage, readiness, 7a, générateur, analyse, ratio de charge
 ```
 
 ### Schéma Dexie (v3)
 
 | Table      | Index          | Contenu |
 |----------- | -------------- | ------- |
-| `profile`  | `id`           | prise de référence du deadhang |
+| `profile`  | `id`           | prise de référence du deadhang, objectifs, niveau, cycle, poids de corps et lests |
 | `checkins` | `++id, date`   | lieu, énergie 1-4, douleurs, ressenti dernière séance, intention, **override** |
 | `seances`  | `++id, date`   | type, note d'adaptation, blocs (avec état fait/reporté) |
 | `voies`    | `++id, date, seanceId` | niveau, profil, chute, cause, n° d'essai |

@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -27,6 +27,14 @@ const rd = (deadhangS: number, tractions: number, atMs: number): ReadinessTest =
   date: '2026-05-31', holdLabel: 'réglette 2 doigts', deadhangS, tractions, ressenti: 7, createdAt: atMs,
 });
 const U = (checkins: Checkin[] = [], seances: Seance[] = [], voies: Voie[] = []) => ({ checkins, seances, voies });
+
+describe('ratio de charge (PDC + lest) / PDC', () => {
+  it('vaut 1 au poids du corps et suit le lest ajouté', () => {
+    expect(ratioLest(75, 0)).toBe(1);
+    expect(ratioLest(75, 25)).toBe(1.33);
+    expect(ratioLest(0, 10)).toBeNull();
+  });
+});
 
 describe('rotation anti-spécialisation', () => {
   const tuesdays = [0, 1, 2, 3].map((i) => new Date(2026, 0, 6 + i * 7)); // 4 mardis consécutifs

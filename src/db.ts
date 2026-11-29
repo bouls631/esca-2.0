@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { format } from 'date-fns';
 import type { BilanScores } from './lib/bilan';
 import type { Bloc, Cause, Chute, CouleurBloc, Energy, Feel, Intent, Limite, Location, Niveau, Objectif, Pain, Pratique, Profil, SessionType } from './lib/types';
 
@@ -12,6 +13,9 @@ export interface Profile {
   weekOffset?: number; // décalage manuel de semaine
   objectif?: Objectif; // projet visé (défaut 6c) : pilote les cotations de la séance intensité
   objectifBloc?: CouleurBloc; // bloc visé (défaut rouge) : pilote la séance bloc
+  pdc?: number; // poids de corps (kg) — référence du ratio (PDC + lest) / PDC
+  lestTraction?: number; // lest en traction 1RM (kg)
+  lestDoigts?: number; // lest en suspension 20 mm 5 s (kg)
 }
 
 export interface Checkin {
@@ -151,5 +155,18 @@ export async function importAll(raw: Record<string, unknown>): Promise<void> {
     if (Array.isArray(raw.readiness)) { await db.readiness.clear(); await db.readiness.bulkPut(raw.readiness as ReadinessTest[]); }
     if (Array.isArray(raw.finger)) { await db.finger.clear(); await db.finger.bulkPut(raw.finger as FingerSession[]); }
     if (Array.isArray(raw.bilans)) { await db.bilans.clear(); await db.bilans.bulkPut(raw.bilans as Bilan[]); }
+  });
+}
+
+/** Toutes les données enregistrées sont effacées et le cycle repart de S1 aujourd'hui. */
+export async function resetAll(): Promise<void> {
+  const profile = await db.profile.get('me');
+  const cycleStart = format(new Date(), 'yyyy-MM-dd');
+  await db.transaction('rw', [db.profile, db.checkins, db.seances, db.voies, db.readiness, db.finger, db.bilans], async () => {
+    await Promise.all([
+      db.checkins.clear(), db.seances.clear(), db.voies.clear(),
+      db.readiness.clear(), db.finger.clear(), db.bilans.clear(),
+    ]);
+    await db.profile.put({ ...profile, id: 'me', cycleStart, weekOffset: 0 });
   });
 }

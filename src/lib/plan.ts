@@ -13,6 +13,12 @@ export const HOLD_LABELS: Record<string, string> = {
 };
 export const FINGER_SETUP_S = 10;
 
+/** Ratio de charge des tests suspension/traction : (PDC + lest) / PDC. */
+export function ratioLest(pdc: number, lest: number): number | null {
+  if (!(pdc > 0)) return null;
+  return Math.round(((pdc + (Number(lest) || 0)) / pdc) * 100) / 100;
+}
+
 export interface LevelConfig {
   level: number;
   d: number;

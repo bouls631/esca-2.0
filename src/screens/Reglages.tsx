@@ -1,12 +1,18 @@
-import { db, COULEURS_BLOC, OBJECTIFS, type CouleurBloc, type Objectif } from '../db';
+import { useState } from 'react';
+import { db, COULEURS_BLOC, OBJECTIFS, resetAll, type CouleurBloc, type Objectif } from '../db';
 import type { AppData } from '../App';
-import { Card, Chip } from '../components/ui';
+import { Btn, Card, Chip } from '../components/ui';
 import { Aide } from '../components/Aide';
 import { grade } from '../lib/generator';
+import { ratioLest } from '../lib/plan';
 
 export default function Reglages({ data }: { data: AppData }) {
   const objectif: Objectif = data.profile.objectif ?? '6c';
   const objectifBloc: CouleurBloc = data.profile.objectifBloc ?? 'rouge';
+  const [pdc, setPdc] = useState(String(data.profile.pdc ?? ''));
+  const [lestTraction, setLestTraction] = useState(String(data.profile.lestTraction ?? 0));
+  const [lestDoigts, setLestDoigts] = useState(String(data.profile.lestDoigts ?? 0));
+  const [confirmReset, setConfirmReset] = useState(false);
 
   async function setObjectif(o: Objectif) {
     await db.profile.put({ ...data.profile, id: 'me', objectif: o });
@@ -15,6 +21,26 @@ export default function Reglages({ data }: { data: AppData }) {
   async function setObjectifBloc(c: CouleurBloc) {
     await db.profile.put({ ...data.profile, id: 'me', objectifBloc: c });
   }
+
+  async function setPoids(champ: 'pdc' | 'lestTraction' | 'lestDoigts', value: string) {
+    await db.profile.put({ ...data.profile, id: 'me', [champ]: Math.max(0, Number(value) || 0) });
+  }
+
+  const ratio = (lest: string) => {
+    const r = ratioLest(Number(pdc) || 0, Number(lest) || 0);
+    return r === null ? '—' : String(r).replace('.', ',');
+  };
+
+  const champ = (key: 'pdc' | 'lestTraction' | 'lestDoigts', label: string, value: string, set: (v: string) => void) => (
+    <label className="block">
+      <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-zinc-500">{label}</span>
+      <input
+        type="number" min={0} step={0.5} value={value}
+        onChange={(e) => { set(e.target.value); void setPoids(key, e.target.value); }}
+        className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2 font-mono text-sm text-zinc-100 focus:border-emerald-400 focus:outline-none"
+      />
+    </label>
+  );
 
   return (
     <div className="space-y-3">
@@ -41,6 +67,43 @@ export default function Reglages({ data }: { data: AppData }) {
             <Chip key={c} selected={objectifBloc === c} onClick={() => void setObjectifBloc(c)}>{c}</Chip>
           ))}
         </div>
+      </Card>
+
+      <Card>
+        <p className="font-mono text-sm font-bold uppercase tracking-wider text-zinc-200">Poids &amp; ratio</p>
+        <p className="mt-1 font-mono text-xs text-zinc-400">Ratio de charge des tests : (PDC + lest) / PDC.</p>
+        <Aide text="Entre ton poids de corps et le lest utilisé en traction 1RM (test 4 du bilan) et en suspension 20 mm 5 s (test 2). Le ratio à 1 = poids du corps seul ; +25 kg à 75 kg donne 1,33." />
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {champ('pdc', 'PDC (kg)', pdc, setPdc)}
+          {champ('lestTraction', 'Lest traction (kg)', lestTraction, setLestTraction)}
+          {champ('lestDoigts', 'Lest doigts (kg)', lestDoigts, setLestDoigts)}
+        </div>
+        <div className="mt-3 space-y-1 border-t border-zinc-800 pt-3">
+          <p className="font-mono text-xs text-zinc-300">
+            Traction 1RM : ({pdc || 0} + {lestTraction || 0}) / {pdc || 0} = <b className="text-emerald-400">{ratio(lestTraction)}</b>
+          </p>
+          <p className="font-mono text-xs text-zinc-300">
+            Doigts 20 mm : ({pdc || 0} + {lestDoigts || 0}) / {pdc || 0} = <b className="text-emerald-400">{ratio(lestDoigts)}</b>
+          </p>
+        </div>
+      </Card>
+
+      <Card className="border-red-900/60 bg-red-950/15">
+        <p className="font-mono text-sm font-bold uppercase tracking-wider text-red-300">Remise à zéro</p>
+        <p className="mt-1 font-mono text-xs leading-relaxed text-zinc-300">
+          Efface séances, voies, check-ins, tests readiness, records doigts et bilans ; le cycle repart à S1 aujourd&apos;hui. Objectifs, niveau et poids sont conservés.
+        </p>
+        <Btn
+          variant="danger"
+          className="mt-3 w-full"
+          onClick={() => {
+            if (!confirmReset) { setConfirmReset(true); return; }
+            void resetAll().then(() => setConfirmReset(false));
+          }}
+        >
+          {confirmReset ? 'Confirmer : tout effacer' : 'Tout effacer'}
+        </Btn>
+        {confirmReset && <p className="mt-2 font-mono text-[10px] text-red-300">Touche encore pour confirmer.</p>}
       </Card>
     </div>
   );
