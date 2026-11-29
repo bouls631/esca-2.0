@@ -28,6 +28,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const isSessionDay = dayN === 2 || dayN === 4;
   const lastBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
   const bilan = lastBilan ? analyseBilan(lastBilan.scores) : null;
+  const refs = lastBilan?.scores;   // charges mesurées au bilan, sinon valeurs de référence
 
   const cfg = levelConfig(data.profile.level ?? 5);
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
@@ -58,7 +59,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
     const kg = Math.max(0, parseFloat(fingerKg) || 0);
     await db.finger.add({
       date: key,
-      hold: fSpec.mode === 'recovery' ? '40mm' : cfg.hold,
+      hold: fSpec.hold,
       kg,
       sets: fSpec.sets,
       work: fSpec.work,
@@ -174,7 +175,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
         <>
           <SeqTimerCard
             title={`Chrono · Force de doigts (vendredi) — ${fSpec.badge}`}
-            badge={fSpec.mode === 'recovery' ? '40mm' : cfg.hold}
+            badge={fSpec.hold}
             seq={fSpec.seq}
             meta={fSpec.meta}
             onComplete={() => void logFingerSession()}
@@ -205,8 +206,9 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
           <Card>
             <p className="font-mono text-sm font-bold uppercase text-zinc-200">J1 — 3 doigts, 1RM et 5"/5"</p>
             <div className="mt-2 space-y-1">
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest (référence de ton bilan).</p>
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +25 kg (référence de ton bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p>
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Suspension 20 mm</span> : charge de référence +{refs?.doigtsMax ?? 10} kg (mesurée au bilan) ; poutre selon le curseur de niveau.</p>
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p>
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +{refs?.bras ?? 25} kg (mesuré au bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p>
               <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p>
             </div>
           </Card>
@@ -265,7 +267,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               </p>
             ))}
           </div>
-          <Aide text="J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant, sur ta prise de référence." />
+          <Aide text={"J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant. Les +13,5 kg du 3\"/3\" sont une référence du programme, pas une mesure du bilan."} />
         </SeqTimerCard>
       )}
 

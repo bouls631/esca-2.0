@@ -40,7 +40,7 @@ export function ReadinessSheet({ open, onClose, profile, existing }: { open: boo
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Readiness du dimanche">
+    <Sheet open={open} onClose={onClose} title="Test readiness hebdo">
       <p className="font-mono text-xs text-zinc-400">5 minutes. Ce test calibre la semaine : baisse ≥20% → intensité −20% (moins d'essais projet, plus de volume facile).</p>
 
       {saved.length > 0 && (

@@ -6,6 +6,7 @@ export const PLAN_GRADES = ['4a', '4b', '4c', '5a', '5b', '5c', '6a', '6b', '6c'
 export const BASE_GRADE = '6c';
 export const HOLD_LABELS: Record<string, string> = {
   '20mm': '20mm — gros',
+  '40mm': '40mm — récup',
   '15mm': '15mm — moyen',
   '10mm': '10mm — petit',
   '8mm': '8mm — micro',
@@ -101,7 +102,7 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
       if (s < sets) seq.push({ k: 'count', d: 60, t: 'Repos', tone: 'amber' });
     }
     return {
-      week, mode: 'recovery' as FingerMode, sets, work: 30, rest: 60,
+      week, mode: 'recovery' as FingerMode, hold: '40mm', sets, work: 30, rest: 60,
       badge: 'Récupération',
       hint: 'Semaine 4 : on laisse les tendons assimiler. Suspensions très faciles, aucune douleur.',
       meta: [
@@ -117,7 +118,7 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
     setup('Mise en place — test 10 s sur 20 mm, 4 doigts semi-arquée');
     seq.push({ k: 'count', d: 10, t: 'Test 10 s — note le réglage (prise + poids dans les pieds)', tone: 'lime' });
     return {
-      week, mode: 'test' as FingerMode, sets: 1, work: 10, rest: 0,
+      week, mode: 'test' as FingerMode, hold: '20mm', sets: 1, work: 10, rest: 0,
       badge: 'Test 10 s',
       hint: 'Cherche le réglage qui te fait tenir 10 s, pas plus. Un cran gagné depuis le début du cycle = progrès.',
       meta: [
@@ -145,6 +146,7 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
   }
   return {
     week, mode: (max ? 'max' : 'repeaters') as FingerMode,
+    hold: cfg.hold,
     sets, work: max ? 10 : 7, rest: FINGER_SERIES_REST,
     badge: `${cfg.hold} · ${max ? 'max 10 s' : 'répétitions'}`,
     hint: max

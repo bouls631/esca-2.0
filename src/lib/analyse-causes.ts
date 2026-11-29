@@ -63,7 +63,7 @@ export function analyses(voies: Voie[]): Prescription[] {
       detail: 'Tu lâches sur le haut des voies. Jeudi : ajoute +1 voie à l\'enchaînement (priorité volume, pas d\'essai projet supplémentaire).',
     });
   }
-  // Toujours "Milieu" sur dévers/toit → déficit lock-off → poutre
+  // Toujours "Milieu" sur dévers/toit → déficit lock-off → prescrit le lundi (blocage 1 bras)
   if (milieuDevers >= 2) {
     out.push({
       deficit: 'lockoff',
@@ -112,7 +112,7 @@ export function microWorkout(cause: Cause | undefined): Bloc[] {
   }
 }
 
-/** Cause de la TOUTE DERNIÈRE chute (pour la prescription micro-workout du lendemain). */
+/** Cause de la TOUTE DERNIÈRE chute (pour la prescription du lundi : blocage et gainage). */
 export function lastFailCause(voies: Voie[]): { cause: Cause | undefined; date: number } | null {
   const lastFail = voies.filter((v) => v.chute !== 'top').sort((a, b) => b.date - a.date)[0];
   return lastFail ? { cause: lastFail.cause, date: lastFail.date } : null;

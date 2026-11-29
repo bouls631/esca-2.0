@@ -21,7 +21,7 @@ export default function Reglages({ data }: { data: AppData }) {
       <Card>
         <p className="font-mono text-sm font-bold uppercase tracking-wider text-zinc-200">Objectif voie</p>
         <p className="mt-1 font-mono text-xs text-zinc-400">Ton projet : il pilote les cotations de la séance intensité (mardi).</p>
-        <Aide text="Indépendant du curseur de niveau de l'onglet Aujourd'hui : l'objectif pilote les cotations du mardi, le curseur pilote les doigts, la mobilité et le renforcement. Défaut : 6c." />
+        <Aide text="Indépendant du curseur de niveau de l'onglet Aujourd'hui : l'objectif pilote les cotations du mardi, le curseur pilote les doigts et le renforcement. Défaut : 6c." />
         <div className="mt-3 grid grid-cols-4 gap-2">
           {OBJECTIFS.map((o) => (
             <Chip key={o} selected={objectif === o} onClick={() => void setObjectif(o)} className="justify-center">{o}</Chip>

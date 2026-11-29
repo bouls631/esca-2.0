@@ -25,8 +25,10 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
   onDone: () => void;
 }) {
   const day = now.getDay();
-  const scheduledType: SessionType | null = day === 2 ? 'intensite' : day === 4 ? 'volume' : null;
-  const [location, setLocation] = useState<Location>('club');
+  // Le lieu du jour découle du planning : salle mardi/jeudi, repos le mercredi, maison les autres jours.
+  const scheduledLocation: Location | null = day === 3 ? 'repos_force' : [0, 1, 5, 6].includes(day) ? 'maison' : null;
+  const scheduledType: SessionType | null = day === 2 ? 'intensite' : day === 4 || scheduledLocation ? 'volume' : null;
+  const [location, setLocation] = useState<Location>(scheduledLocation ?? 'club');
   const [pratique, setPratique] = useState<Pratique>('voie');
   const [energy, setEnergy] = useState<Energy>(3);
   const [pains, setPains] = useState<Pain[]>(['aucune']);
@@ -56,8 +58,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
   async function save(forceLocation?: Location) {
     const loc = forceLocation ?? location;
     const key = format(now, 'yyyy-MM-dd');
-    const focus = type === 'intensite' ? rotation.mardi : rotation.jeudi;
-    const focusAutre = type === 'intensite' ? rotation.jeudi : rotation.mardi;
+    const focus = scheduledLocation ? null : type === 'intensite' ? rotation.mardi : rotation.jeudi;
     const ra = readinessAssessment(data.readiness);
     const gate = ready7a({ seances: data.seances, voies: data.voies, readiness: data.readiness }, now, verdict).ready;
     const dernierBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
@@ -67,7 +68,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       type, location: loc, energy, intent,
       readinessDrop: ra.drop,
       mardiIntense: type === 'volume' && lastMardiIntense(data, now),
-      focus, focusAutre, liberation: rotation.liberation, gate7a: gate,
+      focus, gate7a: gate,
       maisonSeries: maisonSeriesFor(data.seances, data.checkins),
       objectif: data.profile.objectif ?? '6c',
       pratique,
@@ -128,7 +129,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
 
       {!scheduledType && (
         <Card className="mb-3 border-amber-700 bg-amber-950/10">
-          <p className="font-mono text-xs text-amber-300">Jour hors calendrier (le plan officiel = mardi intensité / jeudi volume). Type forcé :</p>
+          <p className="font-mono text-xs text-amber-300">Jour de salle : mardi voie max / jeudi volume. Les autres jours suivent la carte du jour. Type forcé :</p>
           <div className="mt-2 flex gap-2">
             <Chip selected={pick === 'intensite'} onClick={() => setPick('intensite')}>Intensité</Chip>
             <Chip selected={pick === 'volume'} onClick={() => setPick('volume')}>Volume</Chip>

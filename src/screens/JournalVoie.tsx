@@ -98,7 +98,7 @@ export function JournalVoie({ open, onClose, seanceId, blocId, defaultNiveau, de
 
         <div>
           <p className="mb-1.5 font-mono text-xs uppercase tracking-widest text-zinc-500">Point de chute</p>
-          <Aide text="Départ / milieu / fin (le top du haut loupé) / top ✓. Combiné à la cause, ça pilote les micro-workouts du vendredi." />
+          <Aide text="Départ / milieu / fin (le top du haut loupé) / top ✓. Combiné à la cause, ça pilote la prescription du lundi (blocage 1 bras, front lever) et les jauges de Stats." />
           <div className="grid grid-cols-4 gap-1.5">
             {CHUTES.map((c) => (
               <Chip key={c} selected={chute === c} onClick={() => setChute(c)} className="min-h-12 px-1">{CHUTE_LABELS[c]}</Chip>

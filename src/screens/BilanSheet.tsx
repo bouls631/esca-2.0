@@ -7,7 +7,7 @@ import { Sheet } from '../components/Sheet';
 import { analyseBilan, LIMITE_LABELS, type BilanScores } from '../lib/bilan';
 
 const DEFAUT: BilanScores = {
-  flash: 50, doigtsMax: 5, doigtsRes: 8, bras: 10, gainage: 45,
+  flash: 50, doigtsMax: 10, doigtsRes: 8, bras: 25, gainage: 45,
   endurance: 10, mobiliteDouleur: false, recup: 4,
 };
 
@@ -80,9 +80,9 @@ export function BilanSheet({ open, onClose, bilans }: { open: boolean; onClose: 
           onChange={(v) => set('flash', v)}
         />
         <Step
-          label="2 · Charge max 7 s sur 20 mm (kg ajoutés, 0 = PDC)"
+          label="2 · Charge max 5 s sur 20 mm (kg ajoutés, 0 = PDC)"
           value={s.doigtsMax} step={2.5} max={30} suffix=" kg"
-          aide="Prise 20 mm, suspension 7 s avec le lest max que tu arrives à tenir. 3 essais, 2 min de repos entre chaque. Note le poids ajouté ; 0 si tu es au poids du corps."
+          aide="Prise 20 mm, suspension 5 s avec le lest max que tu arrives à tenir. 3 essais, 2 min de repos entre chaque. Note le poids ajouté ; 0 si tu es au poids du corps. Référence : +10 kg."
           onChange={(v) => set('doigtsMax', v)}
         />
         <Step
@@ -92,9 +92,9 @@ export function BilanSheet({ open, onClose, bilans }: { open: boolean; onClose: 
           onChange={(v) => set('doigtsRes', v)}
         />
         <Step
-          label="4 · Tractions strictes max"
-          value={s.bras} step={1} max={30}
-          aide="Aux anneaux ou à la barre : tractions strictes, menton au-dessus, sans élan, jusqu'à l'échec. Note le nombre maximum."
+          label="4 · Traction lestée 1RM (kg ajoutés, 0 = PDC)"
+          value={s.bras} step={2.5} max={50} suffix=" kg"
+          aide="Une traction stricte avec le lest max que tu arrives à verrouiller en haut, sans élan. 3 essais, 2 à 5 min de repos. Note le poids ajouté ; 0 si tu es au poids du corps. Référence : +25 kg."
           onChange={(v) => set('bras', v)}
         />
         <Step
@@ -133,6 +133,7 @@ export function BilanSheet({ open, onClose, bilans }: { open: boolean; onClose: 
 
         <Card className="border-emerald-600 bg-emerald-950/20">
           <p className="font-mono text-sm font-bold text-emerald-300">Facteur limitant : {LIMITE_LABELS[verdict.limite]} ({verdict.score}/100)</p>
+          <p className="mt-1 font-mono text-[11px] text-zinc-400">Gainage : {s.gainage} s — indicateur affiché, non pondéré dans le facteur limitant.</p>
           <div className="mt-2 space-y-1">
             {verdict.prescription.map((p) => (
               <p key={p} className="font-mono text-xs text-zinc-300">• {p}</p>

@@ -248,7 +248,7 @@ describe('analyse des causes', () => {
 
 describe('bilan initial → facteur limitant', () => {
   const bon: BilanScores = {
-    flash: 80, doigtsMax: 10, doigtsRes: 12, bras: 15, gainage: 60,
+    flash: 80, doigtsMax: 10, doigtsRes: 12, bras: 25, gainage: 60,
     endurance: 14, mobiliteDouleur: false, recup: 5,
   };
   const ctx = (over: Partial<Parameters<typeof generateSeance>[0]> = {}) => ({

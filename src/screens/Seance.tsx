@@ -25,6 +25,16 @@ interface JournalTarget {
 
 const RESSENTIS: Ressenti[] = ['facile', 'moyen', 'dur'];
 
+const DAY_PLAN: Record<number, string> = {
+  0: 'Dimanche — readiness + endurance des doigts (J3)',
+  1: 'Lundi — blocage et gainage allégés (J2)',
+  2: 'Mardi — voie max (intensité)',
+  3: 'Mercredi — repos complet',
+  4: 'Jeudi — volume / endurance',
+  5: 'Vendredi — doigts + 1RM (J1)',
+  6: 'Samedi — renforcement',
+};
+
 export default function Seance({ data, now, go }: { data: AppData; now: Date; go?: (t: Tab) => void }) {
   const key = format(now, 'yyyy-MM-dd');
   const seance = data.seances.filter((s) => s.date === key).sort((a, b) => b.createdAt - a.createdAt)[0];
@@ -32,7 +42,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
   const verdict = evaluateSurmenage(data, now);
   const rotation = rotationFor(now);
   const dayN = now.getDay();
-  const focus = dayN === 2 ? rotation.mardi : rotation.jeudi;
+  const focus = dayN === 2 ? rotation.mardi : dayN === 4 ? rotation.jeudi : null;
 
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [journal, setJournal] = useState<JournalTarget | null>(null);
@@ -67,14 +77,12 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
         <>
           <Card className={dayN === 2 || dayN === 4 ? 'border-emerald-700' : undefined}>
             <p className="font-mono text-sm font-bold uppercase text-zinc-200">
-              {dayN === 2 ? 'Séance du mardi — pas encore de check-in' : dayN === 4 ? 'Séance du jeudi — pas encore de check-in' : 'Pas de séance programmée aujourd\'hui'}
+              {DAY_PLAN[dayN]} — pas encore de check-in
             </p>
             <p className="mt-1 font-mono text-xs text-zinc-400">
-              {dayN === 2 ? `Focus rotation : ${focus ? PROFIL_LABELS[focus] : 'au choix'}` :
-                dayN === 4 ? `Focus rotation : ${focus ? PROFIL_LABELS[focus] : 'au choix'}` :
-                `Prochaine séance officielle : ${dayN < 2 ? 'mardi' : 'jeudi'} (${dayN < 2 ? 'intensité' : 'volume'}).`}
+              {focus ? `Focus rotation : ${PROFIL_LABELS[focus]}` : 'Jours de salle : mardi voie max et jeudi volume. Les autres jours suivent la carte du jour.'}
             </p>
-            <Aide text="Calendrier officiel : mardi = intensité (voie max, fraîcheur), jeudi = volume/endurance. Un check-in un autre jour force le type de séance. Le check-in évalue le surmenage avant de générer le plan." />
+            <Aide text="Planning : lundi blocage allégé, mardi voie max, mercredi repos complet, jeudi volume, vendredi doigts et 1RM, samedi renforcement, dimanche endurance des doigts. Le check-in évalue le surmenage avant de générer le plan." />
             <Btn size="lg" className="mt-3" onClick={() => setCheckinOpen(true)}>Check-in (30 s)</Btn>
           </Card>
           <TimerCard />

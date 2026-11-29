@@ -1,10 +1,9 @@
 # Coach Voie — PWA grimpeur 6a → 7a
 
-Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, objectif 7a en tête**, 2 séances/semaine fixes :
-**mardi = intensité/voie max** (fraîcheur neurologique), **jeudi = volume/endurance** (capitalise sur la fatigue).
+Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, objectif 7a en tête**. Planning validé : **2 séances de salle (mardi voie max, jeudi volume) + 3 séances maison (lundi blocage allégé, vendredi doigts et 1RM, dimanche endurance des doigts)**, renforcement le samedi, repos complet le mercredi.
 
 - **Au club** : mur 36 relais (dalles, dévers, toits, dièdres, arêtes), max 5-6 voies/séance, **max 2× 6c**.
-- **À la maison** : poutre verticale, anneaux, élastiques, corde à sauter (pas de campus board).
+- **À la maison** : poutre verticale et anneaux (dips du lundi), pas de campus board.
 
 ## Démarrage
 
@@ -45,18 +44,18 @@ src/
     readiness.ts         Test hebdo + facteur −20% + porte 7a
     bilan.ts             Bilan initial (8 tests) → facteur limitant + prescription
     generator.ts         Générateur de séances adaptatif (mardi/jeudi/maison/repos)
-    analyse-causes.ts    Analyse des chutes → jauges + prescriptions + micro-workouts
+    analyse-causes.ts    Analyse des chutes → jauges + prescriptions (blocage du lundi)
     timer.ts             Timer de récupération (vibration + bip, survit aux onglets)
     useSwipe.ts          Swipe droite=Fait, gauche=Reporté, bas=Modifié
   screens/
-    Aujourdhui.tsx       selon le jour : check-in / mobilité (mer) / micro-workout (ven) / renforcement (sam) / readiness / porte 7a
+    Aujourdhui.tsx       selon le jour : check-in (mar/jeu) / blocage J2 (lun) / repos (mer) / doigts J1 (ven) / renforcement (sam) / readiness + J3 (dim) / porte 7a
     Seance.tsx           check-in 30 s + plan swipeable + journal de voie + timer
     CheckIn.tsx          check-in quadruple (lieu/énergie/douleurs/ressenti/intention)
     JournalVoie.tsx      niveau + point de chute + cause (20 s)
     ReadinessSheet.tsx   deadhang poutre + tractions + ressenti (dimanche, 5 min)
     BilanSheet.tsx       8 tests initiaux → facteur limitant (avant le programme)
     Stats.tsx            calendrier 14 j, jauges, porte 7a, historique, export JSON
-tests/lib.test.ts        23 tests : surmenage, readiness, 7a, générateur, analyse
+tests/lib.test.ts        41 tests : surmenage, readiness, 7a, générateur, analyse
 ```
 
 ### Schéma Dexie (v3)
@@ -80,7 +79,7 @@ tests/lib.test.ts        23 tests : surmenage, readiness, 7a, générateur, anal
    Override « J'assume le risque » : tout est possible, la décision est tracée (check-in `override`).
 
 ### Bilan initial (tests avant programme)
-8 mesures (flash par profil, charge doigts 7 s/20 mm, répétitions doigts, tractions, gainage, 4×4, douleur mobilité, sommeil) → chaque axe ramené sur 100 → **facteur limitant** = le plus faible, départagé dans l'ordre doigts > technique > endurance > bras > mobilité > récup. Le facteur est injecté dans le générateur (`GenCtx.limite`) : un bloc « Priorité … » est ajouté aux séances de club. **Sans bilan, le plan reste inchangé.** Le bilan est rejouable à chaque décharge.
+8 mesures (flash par profil, charge doigts 5 s/20 mm, répétitions doigts, 1RM traction lesté, gainage, 4×4, douleur mobilité, sommeil) → chaque axe ramené sur 100 → **facteur limitant** = le plus faible, départagé dans l'ordre doigts > technique > endurance > bras > mobilité > récup. Le gainage est affiché mais non pondéré. Le facteur est injecté dans le générateur (`GenCtx.limite`) : un bloc « Priorité … » est ajouté aux séances de club. **Sans bilan, le plan reste inchangé.** Le bilan est rejouable à chaque décharge.
 
 ### Readiness (dimanche)
 deadhang (prise choisie) + tractions + ressenti /10. **Baisse > 20 % vs moyenne des 4 précédentes → intensité −20 %** (1 essai chrono sur le 6c au lieu de 2, plus de volume facile).
@@ -105,7 +104,7 @@ S1 dévers/dalle · S2 toit/libre · S3 dièdre/dévers · S4 libre ou récupér
 - **Samedi — renforcement** — fentes bulgares, pompes, gainage latéral, Y-T-W, poignets, sans anneaux. Séries 2 à 4 selon le niveau, une de moins en décharge (S4/S8/S12).
 - **Dimanche — readiness + J3** — test hebdo 5 min, puis endurance des doigts : cluster (10 → 20 reps), 7"On/3"Off, 3"On/3"Off à +13,5 kg, 10 min de repos entre séries.
 
-Les charges +25 kg, +13,5 kg et 0 kg viennent du bilan d'escalade ; à re-tester toutes les 4 à 6 semaines.
+Charges de référence du programme escalade externe (non collectées par l'app) : suspension 20 mm +10 kg, 3 doigts tendus 0 kg, traction 1RM +25 kg, 3"/3" +13,5 kg. La suspension et la 1RM sont mesurées dans le bilan de l'app (tests 2 et 4) et surchargent ces références ; à re-tester toutes les 4 à 6 semaines.
 
 ## Scénarios concrets
 

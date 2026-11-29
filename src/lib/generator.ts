@@ -12,8 +12,6 @@ export interface GenCtx {
   readinessDrop: boolean;
   mardiIntense: boolean;
   focus: Profil | null;
-  focusAutre: Profil | null;
-  liberation: boolean;
   gate7a: boolean;
   maisonSeries: number;
   objectif: Objectif;
@@ -41,6 +39,16 @@ export const couleurAt = (obj: CouleurBloc, d: number): CouleurBloc =>
 /** Génère la séance adaptative du jour (mardi intensité / jeudi volume) ou un plan maison/repos. */
 function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; blocs: Bloc[] } {
   if (ctx.location === 'repos_force') {
+    if (ctx.day === 3) {
+      return {
+        type: 'volume',
+        note: 'Repos complet du mercredi — aucune prise, pas de musculation, pas de mobilité.',
+        blocs: [
+          bloc('Marche tranquille', '20 min, sans grimpe ni musculation. Juste du mouvement.', { restMin: 0 }),
+          bloc('Sommeil', '8 h : c’est là que les tendons récupèrent avant le volume du jeudi.', { restMin: 0 }),
+        ],
+      };
+    }
     return {
       type: 'volume',
       note: 'Repos forcé — mobilité 20 min, aucune prise.',
@@ -54,8 +62,9 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
     const why = ctx.maisonSeries === 2 ? ' — dernière séance maison dure, on allège' : ctx.maisonSeries === 4 ? ' — dernière séance maison facile, on monte' : '';
     const blocs = ctx.day === 1 ? blocagePlan(ctx.maisonSeries)
       : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries)
-        : ctx.day === 0 ? endurancePlan(ctx.maisonSeries)
-          : maisonPlan(ctx.maisonSeries);
+        : ctx.day === 6 ? renfoPlan(ctx.maisonSeries)
+          : ctx.day === 0 ? endurancePlan(ctx.maisonSeries)
+            : maisonPlan(ctx.maisonSeries);
     return { type: 'volume', note: `Séance maison — ${ctx.maisonSeries} séries${why}.`, blocs };
   }
   if (ctx.pratique === 'bloc') return blocSeance(ctx);
@@ -67,7 +76,7 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
       const v = volumeBlocs(ctx.mardiIntense, ctx.focus, T);
       return {
         type: 'volume',
-        note: 'Forme basse → bascule en mode volume jeudi.',
+        note: 'Forme basse → bascule en mode volume.',
         blocs: v,
       };
     }
@@ -206,16 +215,25 @@ function blocagePlan(series: number): Bloc[] {
 function doigtsPlan(series: number): Bloc[] {
   return [
     bloc('Poutre', `${series} séries, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
-    bloc('3 doigts tendus', `4 × 5 s à 0 kg de lest (référence du bilan).`, { restMin: 3 }),
-    bloc('Traction lestée 1RM', '5 essais à +25 kg, vitesse maximale et 1 s de verrouillage.', { restMin: 3 }),
+    bloc('3 doigts tendus', '4 × 5 s à 0 kg de lest, à ajuster selon ta sensation.', { restMin: 3 }),
+    bloc('Traction lestée 1RM', '5 essais à +25 kg (charge de référence), vitesse maximale et 1 s de verrouillage.', { restMin: 3 }),
     bloc('5"On/5"Off 20 mm', '2 séries, 5 → 8 reps, arrêt à 6 min.', { restMin: 3 }),
+  ];
+}
+
+function renfoPlan(series: number): Bloc[] {
+  return [
+    bloc('Fentes bulgares', `${series} × 10 par jambe.`, { restMin: 2 }),
+    bloc('Pompes', `${series} × 12, poignets neutres.`, { restMin: 2 }),
+    bloc('Gainage latéral', `${series} × 30 s par côté.`, { restMin: 1 }),
+    bloc('Y-T-W épaules', `${series} × 8 de chaque lettre, lent.`, { restMin: 1 }),
   ];
 }
 
 function endurancePlan(series: number): Bloc[] {
   return [
-    bloc('Traction cluster', `${series} × 10 reps, 10 min de repos entre séries.`, { restMin: 10 }),
-    bloc('7"On/3"Off 20 mm', `${series} × 3 reps, arrêt à 24 reps puis +5 kg.`, { restMin: 10 }),
+    bloc('Traction cluster', `${series} × 10 reps (10 → 20), 10 min de repos entre séries.`, { restMin: 10 }),
+    bloc('7"On/3"Off 20 mm', `${series} × 3 reps (3 → 6), arrêt à 24 reps puis +5 kg.`, { restMin: 10 }),
     bloc('3"On/3"Off (90 % 1RM)', `${series} × 7 reps à +13,5 kg de lest.`, { restMin: 10 }),
   ];
 }

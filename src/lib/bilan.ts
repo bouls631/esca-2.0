@@ -1,13 +1,13 @@
 import type { Limite } from './types';
 
 // Bilan initial (tests avant programme) : 8 mesures → facteur limitant → prescription.
-// Repères calibrés pour un grimpeur 6a → 7a (cf. programme-escalade.md).
+// Repères calibrés pour un grimpeur 6a → 7a (cf. README.md et AGENTS.md).
 
 export interface BilanScores {
   flash: number; // % de flash sur 8 voies (2 par profil)
-  doigtsMax: number; // kg ajoutés à 7 s sur 20 mm (0 = poids du corps)
+  doigtsMax: number; // kg ajoutés à 5 s sur 20 mm (0 = poids du corps)
   doigtsRes: number; // répétitions 7 s / 3 s au poids du corps
-  bras: number; // tractions strictes max
+  bras: number; // kg ajoutés au 1RM traction (0 = poids du corps)
   gainage: number; // secondes de hollow hold
   endurance: number; // voies réussies sur le 4×4 (0..16)
   mobiliteDouleur: boolean;
@@ -27,11 +27,11 @@ export const LIMITE_LABELS: Record<Limite, string> = {
 const PRIORITY: Limite[] = ['doigts', 'technique', 'endurance', 'bras', 'mobilite', 'recup'];
 
 export const PRESCRIPTION: Record<Limite, string[]> = {
-  doigts: ['2 séances doigts/semaine (vendredi + dimanche)', '−1 voie de projet le mardi', '3 min de repos entre séries'],
+  doigts: ['2 séances doigts/semaine (vendredi + dimanche)', '3 min de repos le vendredi, 10 min le dimanche', 'pas de fingerboard le lundi'],
   technique: ['3 voies de lecture avant la séance', '1 vidéo de ta grimpe par semaine', 'pieds silencieux'],
-  endurance: ['4×4 en début de séance jeudi', '+2 voies de volume', 'repos stricts 8–12 min'],
-  bras: ['+1 essai de traction lestée 1RM le vendredi', 'anneaux, descente 3 s'],
-  mobilite: ['10 min de mobilité quotidienne', 'pas de projet sur le profil douloureux'],
+  endurance: ['enchaînement jeudi, voie suivante après chaque chute', 'repos stricts 8–12 min', 'pas de second essai sur la voie ratée'],
+  bras: ['+1 essai de traction lestée 1RM le vendredi', '2 à 5 min de repos entre essais'],
+  mobilite: ['10 min de mobilité 6 j/7 (jamais le mercredi)', 'pas de projet sur le profil douloureux'],
   recup: ['−1 séance/semaine', '7 h de sommeil', 'pas de lest sur les doigts'],
 };
 
@@ -43,7 +43,7 @@ export function bilanScoresNormalises(s: BilanScores): Record<Limite, number> {
     doigts: Math.min(clamp(40 + s.doigtsMax * 4), clamp((s.doigtsRes / 12) * 100)),
     technique: clamp(s.flash),
     endurance: clamp((s.endurance / 16) * 100),
-    bras: clamp((s.bras / 15) * 100),
+    bras: clamp((s.bras / 25) * 100),
     mobilite: s.mobiliteDouleur ? 20 : 100,
     recup: clamp((s.recup / 5) * 100),
   };

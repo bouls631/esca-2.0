@@ -22,12 +22,12 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 ## Architecture
 
 - `src/lib/` : logique métier pure, testée. Les composants ne doivent pas contenir d'algorithme.
-  - `generator.ts` : génère la séance du jour à partir d'un `GenCtx` (mardi intensité, jeudi volume, maison, repos forcé). `GenCtx.day` (0/1/5) choisit le plan maison du jour : dimanche J3, lundi blocage, vendredi doigts et 1RM.
+  - `generator.ts` : génère la séance du jour à partir d'un `GenCtx` (mardi intensité, jeudi volume, maison, repos forcé). `GenCtx.day` choisit le plan : 0 dimanche J3, 1 lundi blocage, 3 mercredi repos complet, 5 vendredi doigts et 1RM, 6 samedi renforcement ; le fallback maison reste pour les check-ins hors planning.
   - `surmenage.ts`, `readiness.ts`, `analyse-causes.ts`, `cycles.ts`, `plan.ts`, `routes.ts`, `bilan.ts`.
 - `src/components/Aide.tsx` : aide contextuelle repliable (`? aide`) utilisée sur tous les écrans.
 - `src/screens/` : écrans. `CheckIn.tsx` assemble le `GenCtx` et écrit checkin + séance. `BilanSheet.tsx` : 8 tests initiaux → facteur limitant.
 - `src/App.tsx` : charge toutes les tables via `useLiveQuery`, et définit `AppData` (importé en `import type` par les écrans).
-- `src/db.ts` : schéma Dexie (v1, v2), types d'entités, export/import JSON.
+- `src/db.ts` : schéma Dexie (v1, v2, v3 — table `bilans`), types d'entités, export/import JSON.
 - `src/lib/types.ts` : unions et libellés FR. Les libellés affichés viennent d'ici.
 
 ## Deux échelles de cotation (ne pas les confondre)
@@ -35,7 +35,7 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 - `Niveau` (`types.ts`) : `'5+' | '6a' | '6b' | '6b+' | '6c' | '7a'`, utilisé par les blocs, les voies loggées et l'UI. Tout ce qui est sous 6a est `'5+'` (`cotationToNiveau` dans `routes.ts`).
 - `PLAN_GRADES` (`plan.ts`) : `'4a'…'8a'`, utilisé par le curseur `profile.level` (1..9, 5 = 6c) et les cibles de volume.
 - `Objectif` (`types.ts`) : `'6a' | '6b' | '6c' | '7a'`, stocké dans `profile.objectif` (défaut 6c). La fonction `grade(obj, d)` de `generator.ts` calcule les cotations à `d` crans de l'objectif. L'échauffement est à −3 crans (6c → 5c), le projet à 0, la technique à −1.
-- Le curseur de niveau et l'objectif sont indépendants. Le curseur pilote doigts, mobilité et renforcement.
+- Le curseur de niveau et l'objectif sont indépendants. Le curseur pilote doigts et renforcement.
 - Règles encore figées sur le 6c : porte 7a (tops 6c le mardi), `lastMardiIntense`. Elles ne suivent pas `objectif`.
 
 ## Règles métier (ne pas bifurquer sans demande)

@@ -19,7 +19,7 @@ export default defineConfig({
         name: 'Coach Voie — 7a',
         short_name: 'Coach Voie',
         lang: 'fr',
-        description: "Coach préventif et adaptatif pour grimpeur 6a→7a. Mardi = intensité, jeudi = volume.",
+        description: "Coach préventif et adaptatif 6a→7a. Mardi voie max, jeudi volume, doigts lundi/vendredi/dimanche, repos mercredi.",
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#0b0e11',
