@@ -25,7 +25,7 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
   - `generator.ts` : génère la séance du jour à partir d'un `GenCtx` (mardi intensité, jeudi volume, maison, repos forcé). `GenCtx.day` choisit le plan : 0 dimanche J3, 1 lundi blocage, 3 mercredi repos complet, 5 vendredi doigts et 1RM, 6 samedi renforcement ; le fallback maison reste pour les check-ins hors planning.
   - `surmenage.ts`, `readiness.ts`, `analyse-causes.ts`, `cycles.ts`, `plan.ts`, `routes.ts`, `bilan.ts`.
 - `src/components/Aide.tsx` : aide contextuelle repliable (`? aide`) utilisée sur tous les écrans.
-- `src/screens/` : écrans. `CheckIn.tsx` assemble le `GenCtx` et écrit checkin + séance. `BilanSheet.tsx` : 8 tests initiaux → facteur limitant. `Reglages.tsx` : objectifs, poids/lests + ratios `(PDC + lest) / PDC`, remise à zéro en double confirmation.
+- `src/screens/` : écrans. `CheckIn.tsx` assemble le `GenCtx` et écrit checkin + séance. `BilanSheet.tsx` : 8 tests initiaux → facteur limitant. `Reglages.tsx` : objectifs, poids/lests + ratios `(PDC + lest) / PDC`, remise à zéro avec confirmation.
 - `src/App.tsx` : charge toutes les tables via `useLiveQuery`, et définit `AppData` (importé en `import type` par les écrans).
 - `src/db.ts` : schéma Dexie (v1, v2, v3 — table `bilans`), types d'entités, export/import JSON, `resetAll()` (efface les données et relance le cycle à S1).
 - `src/lib/types.ts` : unions et libellés FR. Les libellés affichés viennent d'ici.

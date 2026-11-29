@@ -17,7 +17,7 @@ npm run build    # build PWA offline-first → dist/
 ## Lancer / installer
 
 - Sur téléphone : ouvrir l'URL (dev ou Pages) → « Ajouter à l'écran d'accueil » → mode standalone, offline après première visite.
-- Données 100% locales (IndexedDB), export JSON depuis l'onglet Stats. Onglet **Réglages** : poids de corps, lests et ratios `(PDC + lest) / PDC`, et « Tout effacer » pour repartir de S1 (double confirmation ; pense à exporter avant).
+- Données 100% locales (IndexedDB), export JSON depuis l'onglet Stats. Onglet **Réglages** : poids de corps, lests et ratios `(PDC + lest) / PDC`, et « Tout effacer » pour repartir de S1 (confirmation ; pense à exporter avant).
 
 ## Déployer sur GitHub Pages
 

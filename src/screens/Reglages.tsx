@@ -12,7 +12,7 @@ export default function Reglages({ data }: { data: AppData }) {
   const [pdc, setPdc] = useState(String(data.profile.pdc ?? ''));
   const [lestTraction, setLestTraction] = useState(String(data.profile.lestTraction ?? 0));
   const [lestDoigts, setLestDoigts] = useState(String(data.profile.lestDoigts ?? 0));
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
 
   async function setObjectif(o: Objectif) {
     await db.profile.put({ ...data.profile, id: 'me', objectif: o });
@@ -97,13 +97,15 @@ export default function Reglages({ data }: { data: AppData }) {
           variant="danger"
           className="mt-3 w-full"
           onClick={() => {
-            if (!confirmReset) { setConfirmReset(true); return; }
-            void resetAll().then(() => setConfirmReset(false));
+            if (!confirm('Effacer toutes les données et repartir de S1 ?')) return;
+            void resetAll()
+              .then(() => setResetDone(true))
+              .catch((e: unknown) => alert('Remise à zéro impossible : ' + (e instanceof Error ? e.message : String(e))));
           }}
         >
-          {confirmReset ? 'Confirmer : tout effacer' : 'Tout effacer'}
+          Tout effacer
         </Btn>
-        {confirmReset && <p className="mt-2 font-mono text-[10px] text-red-300">Touche encore pour confirmer.</p>}
+        {resetDone && <p className="mt-2 font-mono text-[11px] text-emerald-400">Données effacées · cycle S1.</p>}
       </Card>
     </div>
   );
