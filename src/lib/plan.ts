@@ -19,6 +19,22 @@ export function ratioLest(pdc: number, lest: number): number | null {
   return Math.round(((pdc + (Number(lest) || 0)) / pdc) * 100) / 100;
 }
 
+/** Pas de charge du 3"/3" : +2,5 kg ≈ 2-3 % de la charge totale (ACSM 2-10 %, Lattice 1-3 % doigts). */
+export const ONOFF3_STEP = 2.5;
+
+/** Leste initial du 3"/3" sur 20 mm : 90 % de (PDC + charge max 5 s) − PDC, arrondi à 0,5 kg. */
+export function onoff3Base(pdc?: number, maxDoigtsKg?: number | null): number | null {
+  if (pdc == null || !(pdc > 0) || maxDoigtsKg == null) return null;
+  return Math.max(0, Math.round(2 * (0.9 * (pdc + maxDoigtsKg) - pdc)) / 2);
+}
+
+/** Règle « 2-for-2 » : +2,5 kg après 2 dimanches réussis d'affilée, −2,5 kg au premier échec. */
+export function onoff3Next(load: number, reussi: boolean, serie: number): { load: number; serie: number } {
+  if (!reussi) return { load: Math.max(0, load - ONOFF3_STEP), serie: 0 };
+  if (serie >= 1) return { load: load + ONOFF3_STEP, serie: 0 };
+  return { load, serie: 1 };
+}
+
 export interface LevelConfig {
   level: number;
   d: number;
@@ -223,12 +239,13 @@ export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
 }
 
 /** Dimanche — J3 : endurance des doigts et volume de tirage (repos 10 min entre séries). */
-export function enduranceDoigtsSpec(cfg: LevelConfig) {
+export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null) {
   const sets = Math.max(2, cfg.strengthSets - 1);
+  const leste = lestOnOff3 == null ? 'lest à renseigner' : `+${lestOnOff3} kg`;
   return timedSpec([
     { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: 600 },
     { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: 600 },
-    { titre: '3"On/3"Off (90 % 1RM)', reps: '7 reps, +13,5 kg', rest: 600 },
+    { titre: '3"On/3"Off (20 mm)', reps: `7 reps, ${leste}`, rest: 600 },
   ], sets);
 }
 

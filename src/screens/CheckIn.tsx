@@ -9,6 +9,7 @@ import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage, lastMardiIntense } from '../lib/surmenage';
 import { readinessAssessment, ready7a } from '../lib/readiness';
 import { generateSeance, maisonSeriesFor } from '../lib/generator';
+import { onoff3Base } from '../lib/plan';
 import type { Intent, Location, Pain } from '../lib/types';
 
 const PAINS: Pain[] = ['doigts', 'avant_bras', 'epaules', 'dos', 'aucune'];
@@ -75,6 +76,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       objectifBloc: data.profile.objectifBloc ?? 'rouge',
       day,
       limite: dernierBilan?.limite ?? null,
+      lestOnOff3: data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, data.profile.lestDoigts ?? dernierBilan?.scores.doigtsMax ?? null),
     });
     const ck: Checkin = {
       date: key,

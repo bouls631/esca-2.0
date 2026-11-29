@@ -72,7 +72,7 @@ export default function Reglages({ data }: { data: AppData }) {
       <Card>
         <p className="font-mono text-sm font-bold uppercase tracking-wider text-zinc-200">Poids &amp; ratio</p>
         <p className="mt-1 font-mono text-xs text-zinc-400">Ratio de charge des tests : (PDC + lest) / PDC.</p>
-        <Aide text="Entre ton poids de corps et le lest utilisé en traction 1RM (test 4 du bilan) et en suspension 20 mm 5 s (test 2). Le ratio à 1 = poids du corps seul ; +25 kg à 75 kg donne 1,33." />
+        <Aide text={`Entre ton poids de corps, ton lest de traction 1RM (test 4 du bilan) et ta charge max 5 s sur 20 mm (test 2) : celle-ci sert de référence au 3"/3" du dimanche. Le ratio à 1 = poids du corps seul ; +25 kg à 75 kg donne 1,33.`} />
         <div className="mt-3 grid grid-cols-3 gap-2">
           {champ('pdc', 'PDC (kg)', pdc, setPdc)}
           {champ('lestTraction', 'Lest traction (kg)', lestTraction, setLestTraction)}

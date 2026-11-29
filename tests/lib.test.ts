@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -33,6 +33,20 @@ describe('ratio de charge (PDC + lest) / PDC', () => {
     expect(ratioLest(75, 0)).toBe(1);
     expect(ratioLest(75, 25)).toBe(1.33);
     expect(ratioLest(0, 10)).toBeNull();
+  });
+});
+
+describe('progression du 3"/3" sur 20 mm', () => {
+  it('déduit le leste de la charge max doigts, pas de la 1RM traction', () => {
+    expect(onoff3Base(75, 10)).toBe(1.5);
+    expect(onoff3Base(90, 25)).toBe(13.5);
+    expect(onoff3Base(undefined, 10)).toBeNull();
+  });
+  it('ajoute 2,5 kg après 2 réussites et recule au premier échec', () => {
+    expect(onoff3Next(15, true, 0)).toEqual({ load: 15, serie: 1 });
+    expect(onoff3Next(15, true, 1)).toEqual({ load: 17.5, serie: 0 });
+    expect(onoff3Next(17.5, false, 1)).toEqual({ load: 15, serie: 0 });
+    expect(onoff3Next(0, false, 0)).toEqual({ load: 0, serie: 0 });
   });
 });
 

@@ -15,7 +15,11 @@ export interface Profile {
   objectifBloc?: CouleurBloc; // bloc visé (défaut rouge) : pilote la séance bloc
   pdc?: number; // poids de corps (kg) — référence du ratio (PDC + lest) / PDC
   lestTraction?: number; // lest en traction 1RM (kg)
-  lestDoigts?: number; // lest en suspension 20 mm 5 s (kg)
+  lestDoigts?: number; // charge max 5 s sur 20 mm (kg ajoutés) — référence du 3"/3"
+  lestOnOff3?: number; // charge actuelle du 3"/3" (kg), gérée par la progression
+  onoff3Serie?: number; // réussites consécutives au 3"/3" (0 ou 1)
+  onoff3Last?: 'ok' | 'rate'; // dernier résultat du 3"/3"
+  onoff3LastDate?: string; // date du dernier résultat (un seul par dimanche)
 }
 
 export interface Checkin {
@@ -167,6 +171,9 @@ export async function resetAll(): Promise<void> {
       db.checkins.clear(), db.seances.clear(), db.voies.clear(),
       db.readiness.clear(), db.finger.clear(), db.bilans.clear(),
     ]);
-    await db.profile.put({ ...profile, id: 'me', cycleStart, weekOffset: 0 });
+    await db.profile.put({
+      ...profile, id: 'me', cycleStart, weekOffset: 0,
+      lestOnOff3: undefined, onoff3Serie: undefined, onoff3Last: undefined, onoff3LastDate: undefined,
+    });
   });
 }

@@ -8,7 +8,7 @@ import { SeqTimerCard } from '../components/SeqTimerCard';
 import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, levelConfig, profileSuccessStats, renfoSpec } from '../lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
 import { analyseBilan, LIMITE_LABELS } from '../lib/bilan';
 import { ReadinessSheet } from './ReadinessSheet';
 import { BilanSheet } from './BilanSheet';
@@ -32,9 +32,11 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
 
   const cfg = levelConfig(data.profile.level ?? 5);
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
+  const maxDoigts = data.profile.lestDoigts ?? lastBilan?.scores.doigtsMax ?? null;
+  const lest3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
   const fSpec = fingerSpec(cfg, cyc);
   const bSpec = blocageSpec(cfg, cyc);
-  const j3Spec = enduranceDoigtsSpec(cfg);
+  const j3Spec = enduranceDoigtsSpec(cfg, lest3);
   const rSpec = renfoSpec(cfg, cyc);
   const fBest = fingerBestByHold(data.finger);
   const pStats = profileSuccessStats(data.voies);
@@ -65,6 +67,18 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
       work: fSpec.work,
       week: cyc.week,
       createdAt: Date.now(),
+    });
+  }
+
+  async function logOnOff3(reussi: boolean) {
+    if (lest3 == null || data.profile.onoff3LastDate === key) return;
+    const next = onoff3Next(lest3, reussi, data.profile.onoff3Serie ?? 0);
+    await db.profile.put({
+      ...data.profile, id: 'me',
+      lestOnOff3: next.load,
+      onoff3Serie: next.serie,
+      onoff3Last: reussi ? 'ok' : 'rate',
+      onoff3LastDate: key,
     });
   }
 
@@ -267,7 +281,25 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               </p>
             ))}
           </div>
-          <Aide text={"J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant. Les +13,5 kg du 3\"/3\" sont une référence du programme, pas une mesure du bilan."} />
+          <div className="mt-3 space-y-2 border-t border-zinc-800 pt-3">
+            <p className="font-mono text-xs text-zinc-300">
+              3&quot;/3&quot; : <b className="text-emerald-400">{lest3 == null ? 'charge à renseigner' : `+${lest3} kg`}</b>
+              {data.profile.onoff3Last && ` · dernier dimanche : ${data.profile.onoff3Last === 'ok' ? '✓ réussi' : '✗ raté'}`}
+              {` · ${data.profile.onoff3Serie ?? 0}/2 avant +2,5 kg`}
+            </p>
+            {lest3 == null ? (
+              <p className="font-mono text-[11px] text-amber-300">Renseigne ton PDC et ta charge max 5 s sur 20 mm dans Réglages.</p>
+            ) : (
+              <>
+                <div className="flex gap-2">
+                  <Btn className="flex-1" disabled={data.profile.onoff3LastDate === key} onClick={() => void logOnOff3(true)}>✓ Réussi</Btn>
+                  <Btn variant="danger" className="flex-1" disabled={data.profile.onoff3LastDate === key} onClick={() => void logOnOff3(false)}>✗ Raté</Btn>
+                </div>
+                {data.profile.onoff3LastDate === key && <p className="font-mono text-[10px] text-zinc-500">Déjà noté ce dimanche.</p>}
+              </>
+            )}
+          </div>
+          <Aide text={`J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant. Le 3"/3" se fait sur 20 mm : charge = 90 % de (PDC + charge max 5 s sur 20 mm) − PDC, pas la 1RM traction. +2,5 kg après 2 dimanches réussis d'affilée (règle 2-for-2, ACSM 2-10 %), −2,5 kg au premier échec ; les tendons des doigts s'adaptent plus lentement (Lattice : paliers 1-3 %).`} />
         </SeqTimerCard>
       )}
 

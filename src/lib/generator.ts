@@ -19,6 +19,7 @@ export interface GenCtx {
   objectifBloc: CouleurBloc;
   day?: number; // 0 = dimanche, 1 = lundi, 5 = vendredi (plan maison du jour)
   limite?: Limite | null; // facteur limitant du bilan initial
+  lestOnOff3?: number | null; // charge actuelle du 3"/3" sur 20 mm
 }
 
 let seq = 0;
@@ -63,7 +64,7 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
     const blocs = ctx.day === 1 ? blocagePlan(ctx.maisonSeries)
       : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries)
         : ctx.day === 6 ? renfoPlan(ctx.maisonSeries)
-          : ctx.day === 0 ? endurancePlan(ctx.maisonSeries)
+          : ctx.day === 0 ? endurancePlan(ctx.maisonSeries, ctx.lestOnOff3)
             : maisonPlan(ctx.maisonSeries);
     return { type: 'volume', note: `Séance maison — ${ctx.maisonSeries} séries${why}.`, blocs };
   }
@@ -230,11 +231,12 @@ function renfoPlan(series: number): Bloc[] {
   ];
 }
 
-function endurancePlan(series: number): Bloc[] {
+function endurancePlan(series: number, lestKg?: number | null): Bloc[] {
+  const leste = lestKg == null ? 'leste à renseigner dans Réglages' : `+${lestKg} kg de lest (90 % de ta charge max 5 s sur 20 mm)`;
   return [
     bloc('Traction cluster', `${series} × 10 reps (10 → 20), 10 min de repos entre séries.`, { restMin: 10 }),
     bloc('7"On/3"Off 20 mm', `${series} × 3 reps (3 → 6), arrêt à 24 reps puis +5 kg.`, { restMin: 10 }),
-    bloc('3"On/3"Off (90 % 1RM)', `${series} × 7 reps à +13,5 kg de lest.`, { restMin: 10 }),
+    bloc('3"On/3"Off (20 mm)', `${series} × 7 reps, ${leste}.`, { restMin: 10 }),
   ];
 }
 

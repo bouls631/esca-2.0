@@ -10,7 +10,7 @@ Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 42 tests unitaires (logique métier)
+npm test         # 44 tests unitaires (logique métier)
 npm run build    # build PWA offline-first → dist/
 ```
 
@@ -55,7 +55,7 @@ src/
     ReadinessSheet.tsx   deadhang poutre + tractions + ressenti (dimanche, 5 min)
     BilanSheet.tsx       8 tests initiaux → facteur limitant (avant le programme)
     Stats.tsx            calendrier 14 j, jauges, porte 7a, historique, export JSON
-tests/lib.test.ts        42 tests : surmenage, readiness, 7a, générateur, analyse, ratio de charge
+tests/lib.test.ts        44 tests : surmenage, readiness, 7a, générateur, analyse, ratio de charge, progression 3"/3"
 ```
 
 ### Schéma Dexie (v3)
@@ -102,9 +102,9 @@ S1 dévers/dalle · S2 toit/libre · S3 dièdre/dévers · S4 libre ou récupér
 - **Jeudi — volume** — enchaînement de voies, chute → voie suivante, pas de nouvel essai.
 - **Vendredi — J1 doigts et 1RM** — chrono poutre (plan Rocklands 8 semaines : 7 s/3 s S1-3, récup S4, max 10 s S5-7, test S8), plus 3 doigts tendus (0 kg), traction lestée 1RM à +25 kg et 5"On/5"Off (5 → 8 reps). Le lest est noté et suivi par prise.
 - **Samedi — renforcement** — fentes bulgares, pompes, gainage latéral, Y-T-W, poignets, sans anneaux. Séries 2 à 4 selon le niveau, une de moins en décharge (S4/S8/S12).
-- **Dimanche — readiness + J3** — test hebdo 5 min, puis endurance des doigts : cluster (10 → 20 reps), 7"On/3"Off, 3"On/3"Off à +13,5 kg, 10 min de repos entre séries.
+- **Dimanche — readiness + J3** — test hebdo 5 min, puis endurance des doigts : cluster (10 → 20 reps), 7"On/3"Off, 3"On/3"Off sur 20 mm, 10 min de repos entre séries. Le leste du 3"/3" est calculé à partir de ta charge max 5 s sur 20 mm (PDC réglage + test 2 du bilan) : `0,9 × (PDC + max doigts) − PDC`. Boutons ✓ Réussi / ✗ Raté : **+2,5 kg après 2 dimanches réussis d'affilée** (règle 2-for-2, ACSM 2-10 %), **−2,5 kg au premier échec** ; paliers 1-3 % recommandés pour les tendons (Lattice).
 
-Charges de référence du programme escalade externe (non collectées par l'app) : suspension 20 mm +10 kg, 3 doigts tendus 0 kg, traction 1RM +25 kg, 3"/3" +13,5 kg. La suspension et la 1RM sont mesurées dans le bilan de l'app (tests 2 et 4) et surchargent ces références ; à re-tester toutes les 4 à 6 semaines.
+Charges de référence du programme escalade externe (non collectées par l'app) : suspension 20 mm +10 kg, 3 doigts tendus 0 kg, traction 1RM +25 kg. Le +13,5 kg du 3"/3" venait de l'exemple du tableur (PDC 90 kg + 1RM traction 25 kg → 0,9 × 115 − 90) ; l'app le recalcule désormais depuis tes doigts, pas depuis ta 1RM traction. La suspension et la 1RM sont mesurées dans le bilan (tests 2 et 4) ; à re-tester toutes les 4 à 6 semaines.
 
 ## Scénarios concrets
 
