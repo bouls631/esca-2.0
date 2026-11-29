@@ -11,7 +11,7 @@ Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 39 tests unitaires (logique métier)
+npm test         # 41 tests unitaires (logique métier)
 npm run build    # build PWA offline-first → dist/
 ```
 
@@ -93,15 +93,19 @@ S1 dévers/dalle · S2 toit/libre · S3 dièdre/dévers · S4 libre ou récupér
 
 ### Journal de chute → analyse (fenêtre 14 jours)
 - 3× « Fin » → déficit endurance → jeudi +1 voie d'enchaînement.
-- 2× « Milieu » sur dévers/toit → déficit lock-off → micro-workout poutre vendredi.
+- 2× « Milieu » sur dévers/toit → déficit lock-off → blocage 1 bras et front lever le lundi.
 - 2× cause « Mental » → respiration 4-7-8 + visualisation avant chaque séance.
 
-### Mercredi mobilité & samedi renforcement
-- **Lundi & samedi** — chrono force de doigts (poutre), plan 8 semaines inspiré de Rocklands : répétitions 7 s/3 s (6 fois, 3 min de repos) en S1-3, récupération en S4, suspensions max 10 s en S5-7, test 10 s en S8, puis rebouclé sur les 12 semaines du cycle. Le samedi se fait à 48 h de lundi, doigts frais.
-- **Mercredi** — chrono mobilité (hanches, épaules, ischios, avant-bras, colonne ; + rotation thoracique dès le niveau 6b+). Tenue 30/40/50 s selon le niveau, 2 tours, environ 9 à 18 min.
-- **Samedi** — chrono renforcement (fentes bulgares, pompes, gainage latéral, Y-T-W, poignets), sans anneaux. Séries 2 à 4 selon le niveau, une série de moins en semaine de décharge (S4/S8/S12).
+### Planning hebdomadaire validé
+- **Lundi — J2 allégé** — blocage 1 bras 90°, front lever 1/4 et dips aux anneaux (3 reps), sans fingerboard : on arrive frais à la voie max de mardi.
+- **Mardi — voie max** — séance d'intensité, profils tournants, priorité au profil faible.
+- **Mercredi — repos complet** — pas de salle, pas de musculation, pas de doigts. Marche tranquille 20 min et sommeil.
+- **Jeudi — volume** — enchaînement de voies, chute → voie suivante, pas de nouvel essai.
+- **Vendredi — J1 doigts et 1RM** — chrono poutre (plan Rocklands 8 semaines : 7 s/3 s S1-3, récup S4, max 10 s S5-7, test S8), plus 3 doigts tendus (0 kg), traction lestée 1RM à +25 kg et 5"On/5"Off (5 → 8 reps). Le lest est noté et suivi par prise.
+- **Samedi — renforcement** — fentes bulgares, pompes, gainage latéral, Y-T-W, poignets, sans anneaux. Séries 2 à 4 selon le niveau, une de moins en décharge (S4/S8/S12).
+- **Dimanche — readiness + J3** — test hebdo 5 min, puis endurance des doigts : cluster (10 → 20 reps), 7"On/3"Off, 3"On/3"Off à +13,5 kg, 10 min de repos entre séries.
 
-Micro-workout maison (10 min, vendredi) prescrit selon la dernière cause de chute : force → lock-offs + anneaux ; souffle → corde à sauter ; technique → silent feet ; mental → 4-7-8 + visualisation.
+Les charges +25 kg, +13,5 kg et 0 kg viennent du bilan d'escalade ; à re-tester toutes les 4 à 6 semaines.
 
 ## Scénarios concrets
 

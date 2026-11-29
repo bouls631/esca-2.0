@@ -72,6 +72,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       objectif: data.profile.objectif ?? '6c',
       pratique,
       objectifBloc: data.profile.objectifBloc ?? 'rouge',
+      day,
       limite: dernierBilan?.limite ?? null,
     });
     const ck: Checkin = {
@@ -138,7 +139,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       <div className="space-y-4">
         <div>
           <p className="mb-1.5 font-mono text-xs uppercase tracking-widest text-zinc-500">Localisation</p>
-          <Aide text="Club = séance mardi/jeudi. Maison = poutre, anneaux, corde à sauter. Repos forcé = mobilité 20 min, aucune prise." />
+          <Aide text="Club = mardi voie max / jeudi volume. Maison = lundi blocage allégé, vendredi doigts et 1RM, dimanche endurance des doigts. Repos forcé = mobilité 20 min, aucune prise." />
           <div className="mt-2 flex flex-wrap gap-2">
             {(Object.entries(LOCATION_LABELS) as [Location, string][]).map(([k, lbl]) => (
               <Chip key={k} selected={location === k} onClick={() => setLocation(k)}>{lbl}</Chip>

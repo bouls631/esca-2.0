@@ -85,7 +85,7 @@ const FINGER_REPS = 6;
 const FINGER_SERIES_REST = 180;
 
 /**
- * Lundi — plan poutre 8 semaines (Rocklands) : répétitions 7 s/3 s en S1-3, récupération en S4,
+ * Vendredi — plan poutre 8 semaines (Rocklands) : répétitions 7 s/3 s en S1-3, récupération en S4,
  * suspensions max 10 s en S5-7, test 10 s en S8. Le cycle de 12 semaines reboucle sur ces 8.
  */
 export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
@@ -191,6 +191,39 @@ export function homeSpec(cfg: LevelConfig, cyc: CycleInfo) {
   return { sets, items, seq };
 }
 
+function timedSpec(items: { titre: string; reps: string; rest: number }[], sets: number) {
+  const seq: SeqStep[] = [];
+  items.forEach((it, idx) => {
+    for (let s = 1; s <= sets; s++) {
+      seq.push({ k: 'wait', t: `${it.titre} (${it.reps}) — série ${s}/${sets}`, tone: 'lime' });
+      if (s < sets || idx < items.length - 1) {
+        seq.push({ k: 'count', d: it.rest, t: `Repos — ${it.titre.toLowerCase()}`, tone: 'amber' });
+      }
+    }
+  });
+  return { sets, items, seq };
+}
+
+/** Lundi — J2 allégé : blocage et gainage, sans fingerboard avant la voie max du mardi. */
+export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
+  const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
+  return timedSpec([
+    { titre: 'Blocage 1 bras 90°', reps: '5 s par côté', rest: 120 },
+    { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 90 },
+    { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 90 },
+  ], sets);
+}
+
+/** Dimanche — J3 : endurance des doigts et volume de tirage (repos 10 min entre séries). */
+export function enduranceDoigtsSpec(cfg: LevelConfig) {
+  const sets = Math.max(2, cfg.strengthSets - 1);
+  return timedSpec([
+    { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: 600 },
+    { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: 600 },
+    { titre: '3"On/3"Off (90 % 1RM)', reps: '7 reps, +13,5 kg', rest: 600 },
+  ], sets);
+}
+
 type Tier = 'debutant' | 'inter' | 'avance';
 const tierOf = (cfg: LevelConfig): Tier => (cfg.d <= -2 ? 'debutant' : cfg.d >= 2 ? 'avance' : 'inter');
 
@@ -230,7 +263,7 @@ const RENFO_ITEMS: { titre: string; reps: Record<Tier, string>; rest: number }[]
   { titre: 'Poignets', reps: { debutant: '15 extensions, bouteille 1 L', inter: '15 extensions, bouteille 1,5 L', avance: '15 extensions + flexions, haltère 2 kg' }, rest: 60 },
 ];
 
-/** Renforcement du samedi (hors anneaux, déjà couverts le vendredi) : séries et charge selon le niveau, décharge en S4/S8/S12. */
+/** Renforcement du samedi (hors anneaux, déjà couverts au lundi) : séries et charge selon le niveau, décharge en S4/S8/S12. */
 export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const tier = tierOf(cfg);
   const base = cfg.d >= 2 ? 4 : cfg.d >= 0 ? 3 : 2;

@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { coachLevelVerdict, cycleInfo, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -177,6 +177,16 @@ describe('générateur de séances', () => {
     expect(g.blocs.some((b) => b.detail.includes('2 × 8 tractions'))).toBe(true);
     expect(g.note).toContain('on allège');
   });
+  it('maison par jour : lundi blocage, vendredi doigts et 1RM, dimanche J3', () => {
+    const lundi = generateSeance(ctx({ location: 'maison', day: 1 })).blocs.map((b) => b.titre).join(' ');
+    const vendredi = generateSeance(ctx({ location: 'maison', day: 5 })).blocs.map((b) => b.titre).join(' ');
+    const dimanche = generateSeance(ctx({ location: 'maison', day: 0 })).blocs.map((b) => b.titre).join(' ');
+    expect(lundi).toContain('Blocage 1 bras 90°');
+    expect(lundi).not.toContain('lock-offs');
+    expect(vendredi).toContain('1RM');
+    expect(dimanche).toContain('7"On/3"Off');
+    expect(generateSeance(ctx({ location: 'maison' })).blocs.some((b) => b.titre === 'Poutre lock-offs')).toBe(true);
+  });
 });
 
 describe('ressenti des exos maison → séries suivantes', () => {
@@ -333,6 +343,19 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     expect(renfoSpec(levelConfig(1), s2).sets).toBe(2);
     expect(renfoSpec(levelConfig(5), s4).sets).toBe(2);
     expect(renfoSpec(levelConfig(5), s2).seq.filter((p) => p.k === 'wait').length).toBe(15);
+  });
+
+  it('planning validé : lundi blocage allégé, vendredi doigts, dimanche J3', () => {
+    const cfg = levelConfig(5);
+    const s2 = cycleInfo(now, '2026-06-01', 0);
+    const lundi = blocageSpec(cfg, s2);
+    const vendredi = fingerSpec(cfg, s2);
+    const dimanche = enduranceDoigtsSpec(cfg);
+    expect(lundi.items.map((i) => i.titre)).toEqual(['Blocage 1 bras 90°', 'Front lever 1/4', 'Dips aux anneaux']);
+    expect(lundi.items.every((i) => i.rest <= 120)).toBe(true);
+    expect(vendredi.mode).toBe('repeaters');
+    expect(dimanche.items.every((i) => i.rest === 600)).toBe(true);
+    expect(dimanche.seq.filter((p) => p.k === 'wait').length).toBe(6);
   });
 
   it('désigne le profil faible et le verdict coach sur 21 jours', () => {

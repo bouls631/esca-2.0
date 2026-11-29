@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import type { AppData, Tab } from '../App';
-import { db, CAUSE_LABELS, PROFIL_LABELS } from '../db';
+import { db, PROFIL_LABELS } from '../db';
 import { Btn, Card, Chip, Tag, TimerCard } from '../components/ui';
 import { Aide } from '../components/Aide';
 import { SeqTimerCard } from '../components/SeqTimerCard';
 import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
-import { lastFailCause, microWorkout } from '../lib/analyse-causes';
-import { coachLevelVerdict, cycleInfo, fingerBestByHold, fingerSpec, homeSpec, HOLD_LABELS, levelConfig, mobiliteSpec, profileSuccessStats, renfoSpec } from '../lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, levelConfig, profileSuccessStats, renfoSpec } from '../lib/plan';
 import { analyseBilan, LIMITE_LABELS } from '../lib/bilan';
 import { ReadinessSheet } from './ReadinessSheet';
 import { BilanSheet } from './BilanSheet';
@@ -26,8 +25,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const verdict = evaluateSurmenage(data, now);
   const gate7a = ready7a({ seances: data.seances, voies: data.voies, readiness: data.readiness }, now, verdict);
   const rotation = rotationFor(now);
-  const recentFails = data.voies.filter((v) => v.chute !== 'top' && v.date >= now.getTime() - 7 * 24 * 3600 * 1000);
-  const fail = lastFailCause(recentFails);
   const isSessionDay = dayN === 2 || dayN === 4;
   const lastBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
   const bilan = lastBilan ? analyseBilan(lastBilan.scores) : null;
@@ -35,8 +32,8 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const cfg = levelConfig(data.profile.level ?? 5);
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
   const fSpec = fingerSpec(cfg, cyc);
-  const hSpec = homeSpec(cfg, cyc);
-  const mSpec = mobiliteSpec(cfg);
+  const bSpec = blocageSpec(cfg, cyc);
+  const j3Spec = enduranceDoigtsSpec(cfg);
   const rSpec = renfoSpec(cfg, cyc);
   const fBest = fingerBestByHold(data.finger);
   const pStats = profileSuccessStats(data.voies);
@@ -71,12 +68,12 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   }
 
   const dayLabel =
-    dayN === 1 ? 'Lundi — Force de doigts (poutre)' :
-    dayN === 2 ? 'Mardi — Intensité / Voie max' :
+    dayN === 1 ? 'Lundi — Blocage et gainage allégés' :
+    dayN === 2 ? 'Mardi — Voie max (intensité)' :
     dayN === 4 ? 'Jeudi — Volume / Endurance' :
-    dayN === 5 ? 'Vendredi — Force maison (anneaux)' :
-    dayN === 0 ? 'Dimanche — Readiness (5 min)' :
-    dayN === 3 ? 'Mercredi — Mobilité' :
+    dayN === 5 ? 'Vendredi — Doigts + 1RM' :
+    dayN === 0 ? 'Dimanche — Readiness + endurance doigts' :
+    dayN === 3 ? 'Mercredi — Repos complet' :
     'Samedi — Renforcement';
 
   return (
@@ -148,102 +145,82 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
         </Card>
       )}
 
-      {dayN === 5 && (
-        <Card>
-          <p className="font-mono text-sm font-bold uppercase text-zinc-200">Micro-workout maison (10 min)</p>
-          {fail?.cause ? (
-            <>
-              <p className="mt-1 font-mono text-xs text-zinc-400">
-                Prescrit pour ta dernière chute du {format(fail.date, 'd MMM', { locale: undefined })} : « {fail.cause ? CAUSE_LABELS[fail.cause] : ''} ».
-              </p>
-              <div className="mt-2 space-y-1">
-                {microWorkout(fail.cause).map((b) => (
-                  <p key={b.id} className="font-mono text-xs text-zinc-300">
-                    • <span className="font-bold text-emerald-300">{b.titre}</span> — {b.detail}
-                  </p>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="mt-1 font-mono text-xs text-zinc-400">Aucune chute récente enregistrée → mobilité complète 10 min (épaules, hanches, colonne).</p>
-          )}
-          <Btn size="lg" className="mt-3" onClick={() => go('seance')}>Détails & timer</Btn>
-        </Card>
-      )}
-
-      {(dayN === 1 || dayN === 6) && (
-        <SeqTimerCard
-          title={`Chrono · Force de doigts (${dayN === 1 ? 'lundi — 1/2' : 'samedi — 2/2'}) — ${fSpec.badge}`}
-          badge={fSpec.mode === 'recovery' ? '40mm' : cfg.hold}
-          seq={fSpec.seq}
-          meta={fSpec.meta}
-          onComplete={() => void logFingerSession()}
-        >
-          <p className="mt-2 font-mono text-xs text-zinc-400">{fSpec.hint}</p>
-          <Aide text="Plan poutre 8 semaines sur 12 : répétitions 7 s/3 s (S1-3), récup (S4), suspensions max 10 s (S5-7), test 10 s (S8), puis rebouclage. Deux séances/semaine : lundi et samedi, à 48 h d'intervalle. Note le lest utilisé pour suivre tes records." />
-          {dayN === 6 && (
-            <p className="mt-1 font-mono text-xs text-amber-300">
-              2e séance de la semaine, à 48 h de lundi. Doigts frais, jamais après une grosse séance de bloc.
+      {dayN === 1 && (
+        <>
+          <Card>
+            <p className="font-mono text-sm font-bold uppercase text-zinc-200">J2 allégé — pas de fingerboard</p>
+            <p className="mt-1 font-mono text-xs text-zinc-400">
+              Blocage et gainage sans charger les doigts au max : on arrive frais à la voie max de mardi. Blocage lesté à 0 kg tant que 10 s au PDC ne sont pas tenues.
             </p>
-          )}
-          <div className="mt-3 flex items-center gap-2">
-            <input
-              type="number"
-              min={0}
-              step={0.5}
-              value={fingerKg}
-              onChange={(e) => setFingerKg(e.target.value)}
-              placeholder="Lest en kg (0 = PDC)"
-              className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-100"
-            />
-            <Chip onClick={() => void logFingerSession()}>Noter {fingerKg || 0} kg</Chip>
-          </div>
-          {Object.keys(fBest).length > 0 && (
-            <p className="mt-2 font-mono text-[11px] text-zinc-400">
-              Records :{' '}
-              {Object.entries(fBest)
-                .map(([h, kg]) => `${HOLD_LABELS[h] ?? h} (${kg > 0 ? `+${kg}kg` : 'PDC'})`)
-                .join(' · ')}
-            </p>
-          )}
-        </SeqTimerCard>
+            <Aide text="Le fingerboard est déplacé au vendredi, à trois jours de la voie max. Pas de test de force sur les doigts aujourd'hui." />
+          </Card>
+          <SeqTimerCard
+            title="Chrono · Blocage et gainage allégés (lundi)"
+            badge={`${bSpec.sets} séries`}
+            seq={bSpec.seq}
+          >
+            <div className="mt-2 space-y-1">
+              {bSpec.items.map((it) => (
+                <p key={it.titre} className="font-mono text-xs text-zinc-400">
+                  • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.reps} (repos {Math.floor(it.rest / 60)}:{String(it.rest % 60).padStart(2, '0')})
+                </p>
+              ))}
+            </div>
+          </SeqTimerCard>
+        </>
       )}
 
       {dayN === 5 && (
-        <SeqTimerCard
-          title="Chrono · Force maison aux anneaux (vendredi)"
-          badge={`${hSpec.sets} séries`}
-          seq={hSpec.seq}
-        >
-          <div className="mt-2 space-y-1">
-            {hSpec.items.map((it) => (
-              <p key={it.titre} className="font-mono text-xs text-zinc-400">
-                • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.sets} × {it.reps} (repos {Math.floor(it.rest / 60)}:{String(it.rest % 60).padStart(2, '0')})
+        <>
+          <SeqTimerCard
+            title={`Chrono · Force de doigts (vendredi) — ${fSpec.badge}`}
+            badge={fSpec.mode === 'recovery' ? '40mm' : cfg.hold}
+            seq={fSpec.seq}
+            meta={fSpec.meta}
+            onComplete={() => void logFingerSession()}
+          >
+            <p className="mt-2 font-mono text-xs text-zinc-400">{fSpec.hint}</p>
+            <Aide text="Plan poutre 8 semaines sur 12 : répétitions 7 s/3 s (S1-3), récup (S4), suspensions max 10 s (S5-7), test 10 s (S8). Le vendredi place les doigts à trois jours de la voie max du mardi. Note le lest utilisé pour suivre tes records." />
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                step={0.5}
+                value={fingerKg}
+                onChange={(e) => setFingerKg(e.target.value)}
+                placeholder="Lest en kg (0 = PDC)"
+                className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-100"
+              />
+              <Chip onClick={() => void logFingerSession()}>Noter {fingerKg || 0} kg</Chip>
+            </div>
+            {Object.keys(fBest).length > 0 && (
+              <p className="mt-2 font-mono text-[11px] text-zinc-400">
+                Records :{' '}
+                {Object.entries(fBest)
+                  .map(([h, kg]) => `${HOLD_LABELS[h] ?? h} (${kg > 0 ? `+${kg}kg` : 'PDC'})`)
+                  .join(' · ')}
               </p>
-            ))}
-          </div>
-        </SeqTimerCard>
+            )}
+          </SeqTimerCard>
+          <Card>
+            <p className="font-mono text-sm font-bold uppercase text-zinc-200">J1 — 3 doigts, 1RM et 5"/5"</p>
+            <div className="mt-2 space-y-1">
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest (référence de ton bilan).</p>
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +25 kg (référence de ton bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p>
+              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p>
+            </div>
+          </Card>
+        </>
       )}
 
       {dayN === 3 && (
-        <SeqTimerCard
-          title="Chrono · Mobilité (mercredi)"
-          badge={`Niveau ${cfg.grade}`}
-          seq={mSpec.seq}
-          meta={[
-            { label: 'Durée', val: `~${mSpec.minutes} min` },
-            { label: 'Tenue', val: `${mSpec.hold}s` },
-            { label: 'Tours', val: String(mSpec.rounds) },
-          ]}
-        >
-          <div className="mt-2 space-y-1">
-            {mSpec.items.map((it) => (
-              <p key={it.titre} className="font-mono text-xs text-zinc-400">
-                • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.detail}
-              </p>
-            ))}
-          </div>
-        </SeqTimerCard>
+        <Card>
+          <p className="font-mono text-sm font-bold uppercase text-zinc-200">Repos complet (mercredi)</p>
+          <p className="mt-1 font-mono text-xs text-zinc-400">
+            Coupure entre la voie max du mardi et le volume du jeudi : pas de salle, pas de musculation, pas de doigts. Marche tranquille 20 min et sommeil.
+          </p>
+          <Aide text="Si les doigts restent raides au réveil au-delà de 10 minutes, garde le repos : c'est ce qui permet d'enchaîner deux séances de salle par semaine." />
+        </Card>
       )}
 
       {dayN === 6 && (
@@ -273,6 +250,23 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
           <Aide text="Dimanche soir, 5 min : deadhang sur ta prise de référence + tractions + ressenti. Sert à détecter une baisse >20% et à alléger la semaine suivante." />
           <Btn size="lg" className="mt-3" onClick={() => setReadinessOpen(true)}>Faire le test</Btn>
         </Card>
+      )}
+
+      {dayN === 0 && (
+        <SeqTimerCard
+          title="Chrono · Endurance des doigts (dimanche — J3)"
+          badge={`${j3Spec.sets} séries`}
+          seq={j3Spec.seq}
+        >
+          <div className="mt-2 space-y-1">
+            {j3Spec.items.map((it) => (
+              <p key={it.titre} className="font-mono text-xs text-zinc-400">
+                • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.reps} (repos 10 min)
+              </p>
+            ))}
+          </div>
+          <Aide text="J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant, sur ta prise de référence." />
+        </SeqTimerCard>
       )}
 
       {gate7a.ready && (

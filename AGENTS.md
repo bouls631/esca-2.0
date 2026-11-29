@@ -22,7 +22,7 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 ## Architecture
 
 - `src/lib/` : logique métier pure, testée. Les composants ne doivent pas contenir d'algorithme.
-  - `generator.ts` : génère la séance du jour à partir d'un `GenCtx` (mardi intensité, jeudi volume, maison, repos forcé).
+  - `generator.ts` : génère la séance du jour à partir d'un `GenCtx` (mardi intensité, jeudi volume, maison, repos forcé). `GenCtx.day` (0/1/5) choisit le plan maison du jour : dimanche J3, lundi blocage, vendredi doigts et 1RM.
   - `surmenage.ts`, `readiness.ts`, `analyse-causes.ts`, `cycles.ts`, `plan.ts`, `routes.ts`, `bilan.ts`.
 - `src/components/Aide.tsx` : aide contextuelle repliable (`? aide`) utilisée sur tous les écrans.
 - `src/screens/` : écrans. `CheckIn.tsx` assemble le `GenCtx` et écrit checkin + séance. `BilanSheet.tsx` : 8 tests initiaux → facteur limitant.
@@ -48,7 +48,8 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 - Porte 7a : 3 tops 6c le mardi en 4 semaines + readiness stable + pas de blocage.
 - Mardi intense (essais 6c/7a loggés) → jeudi limité à 7 voies, sans 6c.
 - Pratique voie/bloc (check-in, club uniquement) : `Checkin.pratique` (défaut voie). Bloc = couleurs `COULEURS_BLOC` (jaune → rose), objectif `profile.objectifBloc` (défaut rouge), bornées au jaune/rose, sans `niveau` (donc pas de journal voie).
-- Lundi poutre : plan 8 semaines inspiré de Rocklands (répétitions 7 s/3 s S1-3, récup S4, suspensions max 10 s S5-7, test 10 s S8) mappé sur les 12 semaines du cycle dans `fingerSpec`. 2 séances par semaine : lundi et samedi (samedi à 48 h de lundi, doigts frais).
+- Planning validé (après bilan et voie max mardi / volume jeudi) : lundi J2 allégé (blocage, front lever, dips), mercredi repos complet, vendredi J1 doigts et 1RM, samedi renforcement, dimanche J3 endurance des doigts. Le fingerboard n'est plus le lundi : il est au vendredi, à trois jours de la voie max, pour ne pas charger les doigts deux jours de suite.
+- Poutre : plan 8 semaines inspiré de Rocklands (répétitions 7 s/3 s S1-3, récup S4, suspensions max 10 s S5-7, test 10 s S8) mappé sur les 12 semaines du cycle dans `fingerSpec`. Le vendredi, le lest utilisé est noté (`db.finger`) ; le dimanche, `enduranceDoigtsSpec` enchaîne cluster, 7"/3" et 3"/3" avec 10 min de repos.
 - `restDelta` ignore les séances d'intensité avec moins de 3 voies (`surmenage.ts`, « il faut ≥2 intervalles »).
 
 ## Pièges TypeScript / React
@@ -66,5 +67,5 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 
 ## Docs
 
-- `README.md` : garder le nombre de tests synchro avec `npm test` (39 actuellement).
+- `README.md` : garder le nombre de tests synchro avec `npm test` (41 actuellement).
 - Ce fichier et `README.md` décrivent les règles métier ; si une règle change, mettre à jour les deux.

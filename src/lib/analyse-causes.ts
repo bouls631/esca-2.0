@@ -68,7 +68,7 @@ export function analyses(voies: Voie[]): Prescription[] {
     out.push({
       deficit: 'lockoff',
       titre: 'Déficit lock-off (dévers/toit)',
-      detail: 'Chutes en milieu de voie sur dévers/toit. Vendredi : micro-workout force sur poutre (3×5 lock-offs 10s + 3×8 tractions anneaux).',
+      detail: 'Chutes en milieu de voie sur dévers/toit. Lundi : blocage 1 bras 90° + front lever 1/4, sans fingerboard avant la voie max.',
     });
   }
   // Mental récurrent → respiration / visualisation
@@ -82,7 +82,7 @@ export function analyses(voies: Voie[]): Prescription[] {
   return out;
 }
 
-/** Micro-workout maison de 10 min, prescription selon la DERNIÈRE cause de chute (mercredi/vendredi). */
+/** Micro-workout maison de 10 min, prescription selon la DERNIÈRE cause de chute (hors planning, à insérer si besoin). */
 export function microWorkout(cause: Cause | undefined): Bloc[] {
   const b = (titre: string, detail: string, restMin?: number): Bloc => ({
     id: `mw-${titre.toLowerCase().replace(/\W+/g, '-')}`,

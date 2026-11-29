@@ -19,6 +19,7 @@ export interface GenCtx {
   objectif: Objectif;
   pratique: Pratique;
   objectifBloc: CouleurBloc;
+  day?: number; // 0 = dimanche, 1 = lundi, 5 = vendredi (plan maison du jour)
   limite?: Limite | null; // facteur limitant du bilan initial
 }
 
@@ -51,7 +52,11 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
   }
   if (ctx.location === 'maison') {
     const why = ctx.maisonSeries === 2 ? ' — dernière séance maison dure, on allège' : ctx.maisonSeries === 4 ? ' — dernière séance maison facile, on monte' : '';
-    return { type: 'volume', note: `Séance maison — poutre, anneaux, corde à sauter. ${ctx.maisonSeries} séries${why}.`, blocs: maisonPlan(ctx.maisonSeries) };
+    const blocs = ctx.day === 1 ? blocagePlan(ctx.maisonSeries)
+      : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries)
+        : ctx.day === 0 ? endurancePlan(ctx.maisonSeries)
+          : maisonPlan(ctx.maisonSeries);
+    return { type: 'volume', note: `Séance maison — ${ctx.maisonSeries} séries${why}.`, blocs };
   }
   if (ctx.pratique === 'bloc') return blocSeance(ctx);
   const T = ctx.objectif;
@@ -187,6 +192,31 @@ function maisonPlan(series: number): Bloc[] {
     bloc('Anneaux', `${series} × 8 tractions en pronation, corps gainé.`, { restMin: 2 }),
     bloc('Footwork silent feet', '10 min sur la poutre : montées avec pieds silencieux.', { restMin: 0 }),
     bloc('Étirements', '5 min : avant-bras, épaules, hanches.', { restMin: 0 }),
+  ];
+}
+
+function blocagePlan(series: number): Bloc[] {
+  return [
+    bloc('Blocage 1 bras 90°', `${series} × 5 s par côté, aide de l'autre bras pour te placer. Lesté 0 kg tant que 10 s au PDC ne sont pas tenues.`, { restMin: 2 }),
+    bloc('Front lever 1/4', `${series} × 15 s, alignement cheville-hanche-épaules. Objectif 30 s avant de passer en 1/2.`, { restMin: 2 }),
+    bloc('Dips aux anneaux', `${series} × 3 reps, léger, coudes près du corps.`, { restMin: 2 }),
+  ];
+}
+
+function doigtsPlan(series: number): Bloc[] {
+  return [
+    bloc('Poutre', `${series} séries, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
+    bloc('3 doigts tendus', `4 × 5 s à 0 kg de lest (référence du bilan).`, { restMin: 3 }),
+    bloc('Traction lestée 1RM', '5 essais à +25 kg, vitesse maximale et 1 s de verrouillage.', { restMin: 3 }),
+    bloc('5"On/5"Off 20 mm', '2 séries, 5 → 8 reps, arrêt à 6 min.', { restMin: 3 }),
+  ];
+}
+
+function endurancePlan(series: number): Bloc[] {
+  return [
+    bloc('Traction cluster', `${series} × 10 reps, 10 min de repos entre séries.`, { restMin: 10 }),
+    bloc('7"On/3"Off 20 mm', `${series} × 3 reps, arrêt à 24 reps puis +5 kg.`, { restMin: 10 }),
+    bloc('3"On/3"Off (90 % 1RM)', `${series} × 7 reps à +13,5 kg de lest.`, { restMin: 10 }),
   ];
 }
 
