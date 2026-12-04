@@ -118,7 +118,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
         </div>
         <p className="mt-2 font-mono text-xs text-zinc-400">
           {bilan
-            ? `Facteur limitant : ${LIMITE_LABELS[bilan.limite]} (${bilan.score}/100). Cette priorité est ajoutée à tes séances de club.`
+            ? `Facteur limitant : ${LIMITE_LABELS[bilan.limite]} (${bilan.score}/100). Cette priorité est ajoutée à tes séances de club (sauf doigts : travaillés vendredi et dimanche).`
             : '8 tests (~15 min) avant le programme : on identifie ce qui te freine vraiment, puis on adapte les séances.'}
         </p>
         {bilan && (

@@ -79,7 +79,7 @@ tests/lib.test.ts        46 tests : surmenage, readiness, 7a, générateur, anal
    Override « J'assume le risque » : tout est possible, la décision est tracée (check-in `override`).
 
 ### Bilan initial (tests avant programme)
-8 mesures (flash par profil, charge doigts 5 s/20 mm, répétitions doigts, 1RM traction lesté, gainage, 4×4, douleur mobilité, sommeil) → chaque axe ramené sur 100 → **facteur limitant** = le plus faible, départagé dans l'ordre doigts > technique > endurance > bras > mobilité > récup. Le gainage est affiché mais non pondéré. Le facteur est injecté dans le générateur (`GenCtx.limite`) : un bloc « Priorité … » est ajouté aux séances de club. **Sans bilan, le plan reste inchangé.** Le bilan est rejouable à chaque décharge.
+8 mesures (flash par profil, charge doigts 5 s/20 mm, répétitions doigts, 1RM traction lesté, gainage, 4×4, douleur mobilité, sommeil) → chaque axe ramené sur 100 → **facteur limitant** = le plus faible, départagé dans l'ordre doigts > technique > endurance > bras > mobilité > récup. Le gainage est affiché mais non pondéré. Le facteur est injecté dans le générateur (`GenCtx.limite`) : un bloc « Priorité … » est ajouté aux séances de club, sauf si le facteur est les doigts (travaillés vendredi et dimanche). **Sans bilan, le plan reste inchangé.** Le bilan est rejouable à chaque décharge.
 
 ### Readiness (dimanche)
 deadhang (prise choisie) + tractions + ressenti /10. **Baisse > 20 % vs moyenne des 4 précédentes → intensité −20 %** (1 essai chrono sur le 6c au lieu de 2, plus de volume facile).

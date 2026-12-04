@@ -138,7 +138,8 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
  */
 export function generateSeance(ctx: GenCtx): { type: SessionType; note?: string; blocs: Bloc[] } {
   const base = generateSeanceBase(ctx);
-  if (!ctx.limite || ctx.location !== 'club') return base;
+  // Les doigts se travaillent le vendredi et le dimanche, jamais en séance de grimpe.
+  if (!ctx.limite || ctx.location !== 'club' || ctx.limite === 'doigts') return base;
   const label = LIMITE_LABELS[ctx.limite];
   return {
     ...base,

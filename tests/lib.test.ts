@@ -323,6 +323,7 @@ describe('bilan initial → facteur limitant', () => {
     expect(avec.blocs.at(-1)?.titre).toContain('Endurance');
     expect(avec.note).toContain('Priorité bilan');
     expect(generateSeance(ctx({ limite: 'endurance', location: 'maison' })).blocs.some((b) => b.titre.startsWith('Priorité'))).toBe(false);
+    expect(generateSeance(ctx({ limite: 'doigts' })).blocs).toHaveLength(base.blocs.length);
   });
 });
 
