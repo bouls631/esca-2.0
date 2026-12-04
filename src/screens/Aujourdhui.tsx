@@ -20,8 +20,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const dayN = now.getDay();
   const key = format(now, 'yyyy-MM-dd');
   const checkedToday = data.checkins.some((c) => c.date === key);
-  const lastReadiness = [...data.readiness].sort((a, b) => b.createdAt - a.createdAt)[0];
-  const readinessStale = !lastReadiness || now.getTime() - lastReadiness.createdAt > 9 * 24 * 3600 * 1000;
   const verdict = evaluateSurmenage(data, now);
   const gate7a = ready7a({ seances: data.seances, voies: data.voies, readiness: data.readiness }, now, verdict);
   const rotation = rotationFor(now);
@@ -126,9 +124,11 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
             {bilan.prescription.join(' · ')}
           </p>
         )}
-        <Btn size="lg" className="mt-3" variant={bilan ? 'ghost' : 'primary'} onClick={() => setBilanOpen(true)}>
-          {bilan ? 'Refaire les tests' : 'Faire les tests'}
-        </Btn>
+        {(!bilan || cyc.deload) && (
+          <Btn size="lg" className="mt-3" variant={bilan ? 'ghost' : 'primary'} onClick={() => setBilanOpen(true)}>
+            {bilan ? 'Refaire les tests' : 'Faire les tests'}
+          </Btn>
+        )}
       </Card>
 
       {verdict.state !== 'ok' && (
@@ -259,13 +259,11 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
         </SeqTimerCard>
       )}
 
-      {(dayN === 0 || readinessStale) && (
+      {dayN === 0 && (
         <Card>
           <p className="font-mono text-sm font-bold uppercase text-zinc-200">Readiness hebdo</p>
           <p className="mt-1 font-mono text-xs text-zinc-400">
-            {lastReadiness && dayN !== 0
-              ? `Dernier test le ${format(lastReadiness.createdAt, 'd MMM', { locale: undefined })} — plus de 9 jours.`
-              : 'Dimanche soir : 5 min pour calibrer la semaine (deadhang poutre + tractions + ressenti).'}
+            Dimanche soir : 5 min pour calibrer la semaine (deadhang poutre + tractions + ressenti).
           </p>
           <Aide text="Dimanche soir, 5 min : deadhang sur ta prise de référence + tractions + ressenti. Sert à détecter une baisse >20% et à alléger la semaine suivante." />
           <Btn size="lg" className="mt-3" onClick={() => setReadinessOpen(true)}>Faire le test</Btn>

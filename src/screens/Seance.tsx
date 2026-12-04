@@ -101,7 +101,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
               )}
             </div>
             {seance.note && <p className="mt-2 font-mono text-xs leading-relaxed text-amber-200">{seance.note}</p>}
-            <Aide text="Sur chaque bloc : « Fait » valide l'exercice, « Reporté » le décale, « Noter » ouvre le journal de voie. Les boutons de repos lancent le chrono (vibration + bip). Glisse à droite = Fait, à gauche = Reporté, vers le bas = Noter." />
+            <Aide text="Sur chaque bloc : « Fait » valide l'exercice, « Reporté » le décale, « Noter » ouvre le journal de voie. Les boutons de repos lancent le chrono (vibration + bip). Glisse à droite = Fait, à gauche = Reporté. Noter se fait avec le bouton." />
             {verdict.state === 'bloque' && !(ck?.override ?? false) && (
               <Card className="mt-3 border-red-600 bg-red-950/40">
                 <p className="font-mono text-xs font-bold text-red-200">Séance bloquée par le détecteur de surmenage</p>
@@ -202,7 +202,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
   );
 }
 
-/** Carte de bloc : swipe droite = Fait, gauche = Reporté, bas = Modifié (boutons en secours). */
+/** Carte de bloc : swipe droite = Fait, gauche = Reporté (boutons en secours). */
 function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, onRessenti, canLog }: {
   bloc: Bloc;
   suggested: OblykRoute[];
@@ -213,7 +213,7 @@ function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, on
   onRessenti?: (r: Ressenti) => void;
   canLog: boolean;
 }) {
-  const swipe = useSwipe({ onRight: onFait, onLeft: onRepor, onDown: onModifie });
+  const swipe = useSwipe({ onRight: onFait, onLeft: onRepor });
   const t = useTimer();
   return (
     <Card

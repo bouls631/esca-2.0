@@ -254,14 +254,14 @@ const J1_REST = 180;
 /** Vendredi — J1 : 3 doigts, 1RM et 5"/5", repos de 3 min entre séries et entre exercices. */
 export function j1Spec(): SeqStep[] {
   const seq: SeqStep[] = [];
-  const serie = (n: number, titre: (s: number) => string) => {
+  const serie = (n: number, titre: (s: number) => string, d?: number) => {
     for (let s = 1; s <= n; s++) {
-      seq.push({ k: 'wait', t: titre(s), tone: 'lime' });
+      seq.push(d ? { k: 'count', d, t: titre(s), tone: 'lime' } : { k: 'wait', t: titre(s), tone: 'lime' });
       if (s < n) seq.push({ k: 'count', d: J1_REST, t: 'Repos entre séries', tone: 'amber' });
     }
   };
   const entre = (t: string) => seq.push({ k: 'count', d: J1_REST, t, tone: 'amber' });
-  serie(4, (s) => `3 doigts tendus 5 s — série ${s}/4`);
+  serie(4, (s) => `3 doigts tendus 5 s — série ${s}/4`, 5);
   entre('Repos avant 1RM');
   serie(5, (s) => `Traction lestée 1RM — essai ${s}/5`);
   entre('Repos avant 5"/5"');

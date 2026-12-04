@@ -93,16 +93,20 @@ export function SeqTimerCard({
     setLeft(0);
   }
 
-  function nextWait() {
-    if (!current || current.k !== 'wait') return;
+  function next() {
+    if (!current) return;
     alerte();
-    const next = stepIdx + 1;
-    if (next >= seq.length) {
+    const n = stepIdx + 1;
+    if (n >= seq.length) {
       stop();
       onComplete?.();
     } else {
-      setStepIdx(next);
+      setStepIdx(n);
     }
+  }
+
+  function prev() {
+    if (stepIdx > 0) setStepIdx(stepIdx - 1);
   }
 
   const pct = current && current.k === 'count' && current.d ? ((current.d - left) / current.d) * 100 : 0;
@@ -137,9 +141,10 @@ export function SeqTimerCard({
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
           <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <div className="mt-3 flex items-center justify-center gap-2">
           {!running && <Btn onClick={start}>Démarrer</Btn>}
-          {running && current?.k === 'wait' && <Btn onClick={nextWait}>Série faite ▶</Btn>}
+          {running && <Btn variant="ghost" disabled={stepIdx === 0} onClick={prev}>◀ Précédent</Btn>}
+          {running && <Btn onClick={next}>{current?.k === 'wait' ? 'Série faite ▶' : 'Suivant ▶'}</Btn>}
           {running && <Btn variant="ghost" onClick={stop}>Stop</Btn>}
         </div>
       </div>

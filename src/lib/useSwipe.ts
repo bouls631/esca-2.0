@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
-// Swipe simple : droite = onRight, gauche = onLeft, bas = onDown (fallback : boutons sous chaque carte)
-export function useSwipe(p: { onRight?: () => void; onLeft?: () => void; onDown?: () => void }) {
+// Swipe simple : droite = onRight, gauche = onLeft (fallback : boutons sous chaque carte)
+export function useSwipe(p: { onRight?: () => void; onLeft?: () => void }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   return {
     onTouchStart: (e: React.TouchEvent) => {
@@ -19,7 +19,7 @@ export function useSwipe(p: { onRight?: () => void; onLeft?: () => void; onDown?
       if (Math.abs(dx) >= Math.abs(dy)) {
         if (dx > 0) p.onRight?.();
         else p.onLeft?.();
-      } else if (dy > TH * 1.5) p.onDown?.();
+      }
     },
   };
 }
