@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SeqStep } from '../lib/plan';
-import { timer } from '../lib/timer';
+import { beep, keepAwake, timer, unlockAudio } from '../lib/timer';
 import { Btn, Card, Tag, cx } from './ui';
 
-function vibrateShort() {
+function alerte() {
   try {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([180, 90, 180]);
   } catch { /* silencieux */ }
+  beep();
 }
 
 const TONE_COLOR: Record<SeqStep['tone'], string> = {
@@ -44,7 +45,9 @@ export function SeqTimerCard({
     }
   }
 
-  useEffect(() => () => clearTick(), []);
+  useEffect(() => () => { clearTick(); keepAwake('seq', false); }, []);
+
+  useEffect(() => { keepAwake('seq', running); }, [running]);
 
   useEffect(() => {
     clearTick();
@@ -60,7 +63,7 @@ export function SeqTimerCard({
       setLeft((prev) => {
         if (prev <= 1) {
           clearTick();
-          vibrateShort();
+          alerte();
           setStepIdx((idx) => {
             const next = idx + 1;
             if (next >= seq.length) {
@@ -79,6 +82,7 @@ export function SeqTimerCard({
 
   function start() {
     if (seq.length === 0) return;
+    unlockAudio();
     setStepIdx(0);
   }
 
@@ -91,7 +95,7 @@ export function SeqTimerCard({
 
   function nextWait() {
     if (!current || current.k !== 'wait') return;
-    vibrateShort();
+    alerte();
     const next = stepIdx + 1;
     if (next >= seq.length) {
       stop();

@@ -249,6 +249,26 @@ export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null
   ], sets);
 }
 
+const J1_REST = 180;
+
+/** Vendredi — J1 : 3 doigts, 1RM et 5"/5", repos de 3 min entre séries et entre exercices. */
+export function j1Spec(): SeqStep[] {
+  const seq: SeqStep[] = [];
+  const serie = (n: number, titre: (s: number) => string) => {
+    for (let s = 1; s <= n; s++) {
+      seq.push({ k: 'wait', t: titre(s), tone: 'lime' });
+      if (s < n) seq.push({ k: 'count', d: J1_REST, t: 'Repos entre séries', tone: 'amber' });
+    }
+  };
+  const entre = (t: string) => seq.push({ k: 'count', d: J1_REST, t, tone: 'amber' });
+  serie(4, (s) => `3 doigts tendus 5 s — série ${s}/4`);
+  entre('Repos avant 1RM');
+  serie(5, (s) => `Traction lestée 1RM — essai ${s}/5`);
+  entre('Repos avant 5"/5"');
+  serie(2, (s) => `5"On/5"Off 20 mm — série ${s}/2`);
+  return seq;
+}
+
 type Tier = 'debutant' | 'inter' | 'avance';
 const tierOf = (cfg: LevelConfig): Tier => (cfg.d <= -2 ? 'debutant' : cfg.d >= 2 ? 'avance' : 'inter');
 

@@ -32,7 +32,7 @@ const profilText = (p: Profil | null) => (p ? `profils : ${p}` : 'profils au cho
 /** Cotation à `d` crans de l'objectif sur l'échelle du plan (6c −3 → 5c). */
 export const grade = (obj: Objectif, d: number) => PLAN_GRADES[PLAN_GRADES.indexOf(obj) + d];
 /** Niveau de bloc : tout ce qui est sous 6a = « 5+ » (cf. cotationToNiveau). */
-const niveauOf = (g: string) => (g.startsWith('5') ? '5+' : g) as Niveau;
+const niveauOf = (g: string) => (g < '6a' ? '5+' : g) as Niveau;
 /** Couleur de bloc à `d` crans de l'objectif, bornée au jaune et au rose. */
 export const couleurAt = (obj: CouleurBloc, d: number): CouleurBloc =>
   COULEURS_BLOC[Math.max(0, Math.min(COULEURS_BLOC.length - 1, COULEURS_BLOC.indexOf(obj) + d))];
@@ -189,7 +189,7 @@ function volumeBlocs(mardiIntense: boolean, focus: Profil | null, T: Objectif): 
   ];
   if (finisher) enchainement.push(finisher);
   return [
-    bloc('Échauffement', `1 voie ${grade(T, -2)} fluide + 5 min de pied.`, { niveau: niveauOf(grade(T, -2)), restMin: 8 }),
+    bloc('Échauffement', `1 voie ${grade(T, -4)} fluide, puis 1 voie ${grade(T, -3)} fluide + 5 min de pied.`, { niveau: niveauOf(grade(T, -3)), restMin: 8 }),
     ...enchainement,
     bloc('Retour au calme', 'Descente douce, brassage, étirements 10 min.', { restMin: 0 }),
   ];

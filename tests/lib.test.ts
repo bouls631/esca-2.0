@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Spec, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -153,6 +153,20 @@ describe('générateur de séances', () => {
     const g = generateSeance(ctx({ pratique: 'bloc', objectifBloc: 'jaune' }));
     expect(g.blocs.map((b) => `${b.titre} ${b.detail}`).join(' ')).not.toContain('undefined');
     expect(g.blocs[0].titre).toBe('Échauffement jaune');
+  });
+  it('J1 vendredi : 11 exercices chronométrés avec 3 min de repos entre séries et entre exercices', () => {
+    const seq = j1Spec();
+    expect(seq.filter((s) => s.k === 'wait')).toHaveLength(11);
+    expect(seq.filter((s) => s.k === 'count').every((s) => s.d === 180)).toBe(true);
+    expect(seq.at(-1)?.k).toBe('wait');
+  });
+  it('volume : échauffement à objectif −4 puis −3, niveaux 5x valides', () => {
+    const g = generateSeance(ctx({ type: 'volume', objectif: '6c' }));
+    const echauf = g.blocs.find((b) => b.titre === 'Échauffement');
+    expect(echauf?.detail).toContain('5b fluide');
+    expect(echauf?.detail).toContain('5c fluide');
+    expect(echauf?.niveau).toBe('5+');
+    expect(g.blocs.every((b) => b.niveau === undefined || b.niveau === '5+' || b.niveau >= '6a')).toBe(true);
   });
 
   it('mardi fort + porte 7a + énergie 4 → projet 7a', () => {

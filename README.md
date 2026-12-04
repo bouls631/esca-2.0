@@ -10,7 +10,7 @@ Coach préventif et adaptatif pour un grimpeur **6a-6b en tête, 6c en travail, 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 44 tests unitaires (logique métier)
+npm test         # 46 tests unitaires (logique métier)
 npm run build    # build PWA offline-first → dist/
 ```
 
@@ -55,7 +55,7 @@ src/
     ReadinessSheet.tsx   deadhang poutre + tractions + ressenti (dimanche, 5 min)
     BilanSheet.tsx       8 tests initiaux → facteur limitant (avant le programme)
     Stats.tsx            calendrier 14 j, jauges, porte 7a, historique, export JSON
-tests/lib.test.ts        44 tests : surmenage, readiness, 7a, générateur, analyse, ratio de charge, progression 3"/3"
+tests/lib.test.ts        46 tests : surmenage, readiness, 7a, générateur, analyse, ratio de charge, progression 3"/3"
 ```
 
 ### Schéma Dexie (v3)
