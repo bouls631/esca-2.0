@@ -70,7 +70,7 @@ export function beep() {
 }
 
 function tick() {
-  s.left = Math.max(0, s.left - 1);
+  s = { ...s, left: Math.max(0, s.left - 1) };
   if (s.left <= 0) { halt(); s = { total: 0, left: 0, running: false }; beep(); }
   emit();
 }
