@@ -20,8 +20,8 @@ export function ratioLest(pdc: number, lest: number): number | null {
 }
 
 /** Seuils (ratio exclusif) : ratio < seuil → cotation. Au-delà du dernier seuil : 7a.
- * Traction : Lattice (V6 ≈ 136 %, V7-8 ≈ 145 % du PDC), r/climbharder (V5-7 ≈ 120-135 %). Estimation.
- * Doigts (2 mains, ratio ÷ 2 = par main) : médianes 20 mm Max Climbing (V3-4 60 %, V5-6 67 %, V7-8 79 %, V9-10 89 %). Estimation. */
+ * Traction : Lattice, V7-8 ≈ 145 % du PDC (2RM, ratio total supposé). Estimation, paliers intermédiaires interpolés.
+ * Doigts : médianes à une main 20 mm de Max Climbing (charge ÷ PDC : V3-4 60 %, V5-6 67 %, V7-8 79 %, V9-10 89 %), doublées pour être comparées au ratio à deux mains. Estimation. */
 const TRACTION_SEUILS: [number, Niveau][] = [[1.1, '5+'], [1.2, '6a'], [1.36, '6b'], [1.45, '6b+'], [1.6, '6c']];
 const DOIGTS_SEUILS: [number, Niveau][] = [[1.2, '5+'], [1.34, '6a'], [1.58, '6b'], [1.78, '6c']];
 
