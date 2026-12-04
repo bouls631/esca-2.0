@@ -265,7 +265,13 @@ export function j1Spec(): SeqStep[] {
   entre('Repos avant 1RM');
   serie(5, (s) => `Traction lestée 1RM — essai ${s}/5`);
   entre('Repos avant 5"/5"');
-  serie(2, (s) => `5"On/5"Off 20 mm — série ${s}/2`);
+  for (let s = 1; s <= 2; s++) {
+    for (let r = 1; r <= 8; r++) {
+      seq.push({ k: 'count', d: 5, t: `5"On — rep ${r}/8, série ${s}/2 (20 mm)`, tone: 'lime' });
+      seq.push({ k: 'count', d: 5, t: `5"Off — rep ${r}/8`, tone: 'amber' });
+    }
+    if (s < 2) seq.push({ k: 'count', d: J1_REST, t: 'Repos entre séries', tone: 'amber' });
+  }
   return seq;
 }
 

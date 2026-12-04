@@ -154,12 +154,12 @@ describe('générateur de séances', () => {
     expect(g.blocs.map((b) => `${b.titre} ${b.detail}`).join(' ')).not.toContain('undefined');
     expect(g.blocs[0].titre).toBe('Échauffement jaune');
   });
-  it('J1 vendredi : 4 suspensions de 5 s, 5 essais 1RM, 2 séries 5"/5", repos de 3 min entre séries et exercices', () => {
+  it('J1 vendredi : 4 suspensions de 5 s, 5 essais 1RM, 5"On/5"Off chronométré, repos de 3 min entre séries et exercices', () => {
     const seq = j1Spec();
-    expect(seq.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(4);
-    expect(seq.filter((s) => s.k === 'wait')).toHaveLength(7);
+    expect(seq.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(4 + 32);
+    expect(seq.filter((s) => s.k === 'wait')).toHaveLength(5);
     expect(seq.filter((s) => s.k === 'count' && s.d !== 5).every((s) => s.d === 180)).toBe(true);
-    expect(seq.at(-1)?.k).toBe('wait');
+    expect(seq.at(-1)?.t).toContain('5"Off');
   });
   it('volume : échauffement à objectif −4 puis −3, niveaux 5x valides', () => {
     const g = generateSeance(ctx({ type: 'volume', objectif: '6c' }));
