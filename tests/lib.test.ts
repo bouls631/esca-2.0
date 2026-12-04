@@ -37,11 +37,13 @@ describe('ratio de charge (PDC + lest) / PDC', () => {
 
   it('convertit le ratio en cotation estimée (traction et doigts)', () => {
     expect(cotationDuRatio(null, 'traction')).toBeNull();
-    expect(cotationDuRatio(1.0, 'traction')).toBe('5+');
-    expect(cotationDuRatio(1.33, 'traction')).toBe('6b');
-    expect(cotationDuRatio(1.5, 'traction')).toBe('6c');
-    expect(cotationDuRatio(1.9, 'doigts')).toBe('7a');
-    expect(cotationDuRatio(1.4, 'doigts')).toBe('6b');
+    expect(cotationDuRatio(1.0, 'traction')).toBe('6a+');
+    expect(cotationDuRatio(1.33, 'traction')).toBe('7a+');
+    expect(cotationDuRatio(1.5, 'traction')).toBe('8a');
+    expect(cotationDuRatio(2, 'traction')).toBe('9a');
+    expect(cotationDuRatio(1.0, 'doigts')).toBe('6a');
+    expect(cotationDuRatio(1.25, 'doigts')).toBe('6c+');
+    expect(cotationDuRatio(1.9, 'doigts')).toBe('9a');
   });
 });
 

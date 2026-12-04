@@ -1,5 +1,5 @@
 import type { FingerSession, Voie } from '../db';
-import type { Niveau, Profil } from './types';
+import type { Profil } from './types';
 
 // Échelle Escalade Pro Training (niveau 1..9 → 5b..8a, 5 = 6c) + cycle de 12 semaines + protocoles chrono.
 export const PLAN_GRADES = ['4a', '4b', '4c', '5a', '5b', '5c', '6a', '6b', '6c', '7a', '7b', '7c', '8a'] as const;
@@ -19,17 +19,15 @@ export function ratioLest(pdc: number, lest: number): number | null {
   return Math.round(((pdc + (Number(lest) || 0)) / pdc) * 100) / 100;
 }
 
-/** Seuils (ratio exclusif) : ratio < seuil → cotation. Au-delà du dernier seuil : 7a.
- * Traction : Lattice, V7-8 ≈ 145 % du PDC (2RM, ratio total supposé). Estimation, paliers intermédiaires interpolés.
- * Doigts : médianes à une main 20 mm de Max Climbing (charge ÷ PDC : V3-4 60 %, V5-6 67 %, V7-8 79 %, V9-10 89 %), doublées pour être comparées au ratio à deux mains. Estimation. */
-const TRACTION_SEUILS: [number, Niveau][] = [[1.1, '5+'], [1.2, '6a'], [1.36, '6b'], [1.45, '6b+'], [1.6, '6c']];
-const DOIGTS_SEUILS: [number, Niveau][] = [[1.2, '5+'], [1.34, '6a'], [1.58, '6b'], [1.78, '6c']];
+/** Ratio de charge → cotation (seuil inclusif : la cotation vaut à partir de son ratio). */
+const TRACTION_COTATIONS: [number, string][] = [[1, '6a+'], [1.1, '6b+'], [1.2, '6c+'], [1.3, '7a+'], [1.4, '7b+'], [1.5, '8a'], [1.6, '8a+'], [1.7, '8b'], [1.8, '8c'], [1.9, '8c+'], [2, '9a']];
+const DOIGTS_COTATIONS: [number, string][] = [[1, '6a'], [1.1, '6b+'], [1.2, '6c+'], [1.3, '7a+'], [1.4, '7b+'], [1.5, '7c+'], [1.6, '8a+'], [1.7, '8b'], [1.8, '8c'], [1.9, '9a']];
 
 /** Cotation en voie équivalente à un ratio de charge (null si pas de ratio). */
-export function cotationDuRatio(ratio: number | null, type: 'traction' | 'doigts'): Niveau | null {
+export function cotationDuRatio(ratio: number | null, type: 'traction' | 'doigts'): string | null {
   if (ratio == null) return null;
-  const seuils = type === 'traction' ? TRACTION_SEUILS : DOIGTS_SEUILS;
-  return seuils.find(([seuil]) => ratio < seuil)?.[1] ?? '7a';
+  const table = type === 'traction' ? TRACTION_COTATIONS : DOIGTS_COTATIONS;
+  return [...table].reverse().find(([seuil]) => ratio >= seuil)?.[1] ?? null;
 }
 
 /** Pas de charge du 3"/3" : +2,5 kg ≈ 2-3 % de la charge totale (ACSM 2-10 %, Lattice 1-3 % doigts). */
