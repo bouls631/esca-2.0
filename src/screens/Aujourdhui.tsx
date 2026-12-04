@@ -9,13 +9,10 @@ import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
 import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Spec, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
-import { analyseBilan, LIMITE_LABELS } from '../lib/bilan';
 import { ReadinessSheet } from './ReadinessSheet';
-import { BilanSheet } from './BilanSheet';
 
 export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date; go: (t: Tab) => void }) {
   const [readinessOpen, setReadinessOpen] = useState(false);
-  const [bilanOpen, setBilanOpen] = useState(false);
   const [fingerKg, setFingerKg] = useState<string>('0');
   const dayN = now.getDay();
   const key = format(now, 'yyyy-MM-dd');
@@ -25,7 +22,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const rotation = rotationFor(now);
   const isSessionDay = dayN === 2 || dayN === 4;
   const lastBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
-  const bilan = lastBilan ? analyseBilan(lastBilan.scores) : null;
   const refs = lastBilan?.scores;   // charges mesurées au bilan, sinon valeurs de référence
 
   const cfg = levelConfig(data.profile.level ?? 5);
@@ -107,28 +103,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
           {pStats.weak && ` · profil faible : ${PROFIL_LABELS[pStats.weak.profil]} (${pStats.weak.pct}% top)`}
         </p>
         <Aide text="Rotation de 4 semaines : on change de profil de mur chaque semaine pour éviter la spécialisation. La semaine 4 est libre (profils au choix ou récupération)." />
-      </Card>
-
-      <Card>
-        <div className="flex items-center justify-between">
-          <p className="font-mono text-sm font-bold uppercase tracking-wider text-zinc-200">Tests → programme</p>
-          <Tag tone={bilan ? 'amber' : 'zinc'}>{bilan ? 'BILAN FAIT' : 'À FAIRE'}</Tag>
-        </div>
-        <p className="mt-2 font-mono text-xs text-zinc-400">
-          {bilan
-            ? `Facteur limitant : ${LIMITE_LABELS[bilan.limite]} (${bilan.score}/100). Cette priorité est ajoutée à tes séances de club (sauf doigts : travaillés vendredi et dimanche).`
-            : '8 tests (~15 min) avant le programme : on identifie ce qui te freine vraiment, puis on adapte les séances.'}
-        </p>
-        {bilan && (
-          <p className="mt-1 font-mono text-[11px] text-emerald-300">
-            {bilan.prescription.join(' · ')}
-          </p>
-        )}
-        {(!bilan || cyc.deload) && (
-          <Btn size="lg" className="mt-3" variant={bilan ? 'ghost' : 'primary'} onClick={() => setBilanOpen(true)}>
-            {bilan ? 'Refaire les tests' : 'Faire les tests'}
-          </Btn>
-        )}
       </Card>
 
       {verdict.state !== 'ok' && (
@@ -371,7 +345,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
 
       <TimerCard />
       <ReadinessSheet open={readinessOpen} onClose={() => setReadinessOpen(false)} profile={data.profile} existing={data.readiness} />
-      <BilanSheet open={bilanOpen} onClose={() => setBilanOpen(false)} bilans={data.bilans} />
     </div>
   );
 }
