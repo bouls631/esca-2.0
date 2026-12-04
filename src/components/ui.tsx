@@ -92,7 +92,7 @@ export function useTimer() {
   return useSyncExternalStore(timer.subscribe, timer.get);
 }
 
-export function TimerCard({ presets = [20, 15, 12, 10, 8, 5] }: { presets?: number[] }) {
+export function TimerCard({ presets = [20, 15, 12, 10, 8, 5, 3, 2] }: { presets?: number[] }) {
   const t = useTimer();
   const mm = Math.floor(t.left / 60).toString().padStart(2, '0');
   const ss = (t.left % 60).toString().padStart(2, '0');

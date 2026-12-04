@@ -16,10 +16,16 @@ const TONE_COLOR: Record<SeqStep['tone'], string> = {
   amber: 'text-amber-400',
 };
 
-export function SeqExoSwitcher({ exos, children }: {
-  exos: { titre: string; badge: string; seq: SeqStep[] }[];
+export interface SeqExo {
+  titre: string;
+  badge: string;
+  seq: SeqStep[];
+  meta?: { label: string; val: string }[];
+  onComplete?: () => void;
   children?: React.ReactNode;
-}) {
+}
+
+export function SeqExoSwitcher({ exos }: { exos: SeqExo[] }) {
   const [i, setI] = useState(0);
   const e = exos[i];
   return (
@@ -29,7 +35,9 @@ export function SeqExoSwitcher({ exos, children }: {
         <p className="font-mono text-xs font-bold uppercase tracking-widest text-zinc-400">Exercice {i + 1}/{exos.length}</p>
         <Btn variant="ghost" disabled={i === exos.length - 1} onClick={() => setI(i + 1)}>▶</Btn>
       </div>
-      <SeqTimerCard key={i} title={e.titre} badge={e.badge} seq={e.seq}>{children}</SeqTimerCard>
+      <SeqTimerCard key={i} title={e.titre} badge={e.badge} seq={e.seq} meta={e.meta} onComplete={e.onComplete}>
+        {e.children}
+      </SeqTimerCard>
     </div>
   );
 }

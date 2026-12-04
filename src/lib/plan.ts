@@ -1,5 +1,5 @@
 import type { FingerSession, Voie } from '../db';
-import type { Profil } from './types';
+import type { Niveau, Profil } from './types';
 
 // Échelle Escalade Pro Training (niveau 1..9 → 5b..8a, 5 = 6c) + cycle de 12 semaines + protocoles chrono.
 export const PLAN_GRADES = ['4a', '4b', '4c', '5a', '5b', '5c', '6a', '6b', '6c', '7a', '7b', '7c', '8a'] as const;
@@ -17,6 +17,19 @@ export const FINGER_SETUP_S = 10;
 export function ratioLest(pdc: number, lest: number): number | null {
   if (!(pdc > 0)) return null;
   return Math.round(((pdc + (Number(lest) || 0)) / pdc) * 100) / 100;
+}
+
+/** Seuils (ratio exclusif) : ratio < seuil → cotation. Au-delà du dernier seuil : 7a.
+ * Traction : Lattice (V6 ≈ 136 %, V7-8 ≈ 145 % du PDC), r/climbharder (V5-7 ≈ 120-135 %). Estimation.
+ * Doigts (2 mains, ratio ÷ 2 = par main) : médianes 20 mm Max Climbing (V3-4 60 %, V5-6 67 %, V7-8 79 %, V9-10 89 %). Estimation. */
+const TRACTION_SEUILS: [number, Niveau][] = [[1.1, '5+'], [1.2, '6a'], [1.36, '6b'], [1.45, '6b+'], [1.6, '6c']];
+const DOIGTS_SEUILS: [number, Niveau][] = [[1.2, '5+'], [1.34, '6a'], [1.58, '6b'], [1.78, '6c']];
+
+/** Cotation en voie équivalente à un ratio de charge (null si pas de ratio). */
+export function cotationDuRatio(ratio: number | null, type: 'traction' | 'doigts'): Niveau | null {
+  if (ratio == null) return null;
+  const seuils = type === 'traction' ? TRACTION_SEUILS : DOIGTS_SEUILS;
+  return seuils.find(([seuil]) => ratio < seuil)?.[1] ?? '7a';
 }
 
 /** Pas de charge du 3"/3" : +2,5 kg ≈ 2-3 % de la charge totale (ACSM 2-10 %, Lattice 1-3 % doigts). */

@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cotationDuRatio, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -33,6 +33,15 @@ describe('ratio de charge (PDC + lest) / PDC', () => {
     expect(ratioLest(75, 0)).toBe(1);
     expect(ratioLest(75, 25)).toBe(1.33);
     expect(ratioLest(0, 10)).toBeNull();
+  });
+
+  it('convertit le ratio en cotation estimée (traction et doigts)', () => {
+    expect(cotationDuRatio(null, 'traction')).toBeNull();
+    expect(cotationDuRatio(1.0, 'traction')).toBe('5+');
+    expect(cotationDuRatio(1.33, 'traction')).toBe('6b');
+    expect(cotationDuRatio(1.5, 'traction')).toBe('6c');
+    expect(cotationDuRatio(1.9, 'doigts')).toBe('7a');
+    expect(cotationDuRatio(1.4, 'doigts')).toBe('6b');
   });
 });
 

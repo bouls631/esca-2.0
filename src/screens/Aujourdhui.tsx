@@ -162,44 +162,44 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
 
       {dayN === 5 && (
         <>
-          <SeqTimerCard
-            title={`Chrono · Force de doigts (vendredi) — ${fSpec.badge}`}
-            badge={fSpec.hold}
-            seq={fSpec.seq}
-            meta={fSpec.meta}
-            onComplete={() => void logFingerSession()}
-          >
-            <p className="mt-2 font-mono text-xs text-zinc-400">{fSpec.hint}</p>
-            <Aide text="Plan poutre 8 semaines sur 12 : répétitions 7 s/3 s (S1-3), récup (S4), suspensions max 10 s (S5-7), test 10 s (S8). Le vendredi place les doigts à trois jours de la voie max du mardi. Note le lest utilisé pour suivre tes records." />
-            <div className="mt-3 flex items-center gap-2">
-              <input
-                type="number"
-                min={0}
-                step={0.5}
-                value={fingerKg}
-                onChange={(e) => setFingerKg(e.target.value)}
-                placeholder="Lest en kg (0 = PDC)"
-                className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-100"
-              />
-              <Chip onClick={() => void logFingerSession()}>Noter {fingerKg || 0} kg</Chip>
-            </div>
-            {Object.keys(fBest).length > 0 && (
-              <p className="mt-2 font-mono text-[11px] text-zinc-400">
-                Records :{' '}
-                {Object.entries(fBest)
-                  .map(([h, kg]) => `${HOLD_LABELS[h] ?? h} (${kg > 0 ? `+${kg}kg` : 'PDC'})`)
-                  .join(' · ')}
-              </p>
-            )}
-          </SeqTimerCard>
-          <SeqExoSwitcher exos={j1Seq}>
-            <div className="mt-2 space-y-1">
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Suspension 20 mm</span> : charge de référence +{refs?.doigtsMax ?? 10} kg (mesurée au bilan) ; poutre selon le curseur de niveau.</p>
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p>
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +{refs?.bras ?? 25} kg (mesuré au bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p>
-              <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p>
-            </div>
-          </SeqExoSwitcher>
+          <SeqExoSwitcher exos={[
+            {
+              titre: 'Force de doigts (poutre)',
+              badge: fSpec.hold,
+              seq: fSpec.seq,
+              meta: fSpec.meta,
+              onComplete: () => void logFingerSession(),
+              children: (
+                <>
+                  <p className="mt-2 font-mono text-xs text-zinc-400">{fSpec.hint}</p>
+                  <Aide text="Plan poutre 8 semaines sur 12 : répétitions 7 s/3 s (S1-3), récup (S4), suspensions max 10 s (S5-7), test 10 s (S8). Le vendredi place les doigts à trois jours de la voie max du mardi. Note le lest utilisé pour suivre tes records." />
+                  <div className="mt-3 flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      step={0.5}
+                      value={fingerKg}
+                      onChange={(e) => setFingerKg(e.target.value)}
+                      placeholder="Lest en kg (0 = PDC)"
+                      className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-100"
+                    />
+                    <Chip onClick={() => void logFingerSession()}>Noter {fingerKg || 0} kg</Chip>
+                  </div>
+                  {Object.keys(fBest).length > 0 && (
+                    <p className="mt-2 font-mono text-[11px] text-zinc-400">
+                      Records :{' '}
+                      {Object.entries(fBest)
+                        .map(([h, kg]) => `${HOLD_LABELS[h] ?? h} (${kg > 0 ? `+${kg}kg` : 'PDC'})`)
+                        .join(' · ')}
+                    </p>
+                  )}
+                </>
+              ),
+            },
+            { ...j1Seq[0], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p> },
+            { ...j1Seq[1], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +{refs?.bras ?? 25} kg (mesuré au bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p> },
+            { ...j1Seq[2], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p> },
+          ]} />
         </>
       )}
 
