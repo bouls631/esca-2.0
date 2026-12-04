@@ -252,27 +252,31 @@ export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null
 const J1_REST = 180;
 
 /** Vendredi — J1 : 3 doigts, 1RM et 5"/5", repos de 3 min entre séries et entre exercices. */
-export function j1Spec(): SeqStep[] {
-  const seq: SeqStep[] = [];
-  const serie = (n: number, titre: (s: number) => string, d?: number) => {
-    for (let s = 1; s <= n; s++) {
-      seq.push(d ? { k: 'count', d, t: titre(s), tone: 'lime' } : { k: 'wait', t: titre(s), tone: 'lime' });
-      if (s < n) seq.push({ k: 'count', d: J1_REST, t: 'Repos entre séries', tone: 'amber' });
-    }
-  };
-  const entre = (t: string) => seq.push({ k: 'count', d: J1_REST, t, tone: 'amber' });
-  serie(4, (s) => `3 doigts tendus 5 s — série ${s}/4`, 5);
-  entre('Repos avant 1RM');
-  serie(5, (s) => `Traction lestée 1RM — essai ${s}/5`);
-  entre('Repos avant 5"/5"');
+export function j1Exos(): { titre: string; badge: string; seq: SeqStep[] }[] {
+  const repos = (t: string): SeqStep => ({ k: 'count', d: J1_REST, t, tone: 'amber' });
+  const doigts: SeqStep[] = [];
+  for (let s = 1; s <= 4; s++) {
+    doigts.push({ k: 'count', d: 5, t: `3 doigts tendus 5 s — série ${s}/4`, tone: 'lime' });
+    if (s < 4) doigts.push(repos('Repos entre séries'));
+  }
+  const oneRm: SeqStep[] = [repos('Repos avant la traction 1RM')];
+  for (let s = 1; s <= 5; s++) {
+    oneRm.push({ k: 'wait', t: `Traction lestée 1RM — essai ${s}/5`, tone: 'lime' });
+    if (s < 5) oneRm.push(repos('Repos entre essais'));
+  }
+  const onOff: SeqStep[] = [repos('Repos avant le 5"On/5"Off')];
   for (let s = 1; s <= 2; s++) {
     for (let r = 1; r <= 8; r++) {
-      seq.push({ k: 'count', d: 5, t: `5"On — rep ${r}/8, série ${s}/2 (20 mm)`, tone: 'lime' });
-      seq.push({ k: 'count', d: 5, t: `5"Off — rep ${r}/8`, tone: 'amber' });
+      onOff.push({ k: 'count', d: 5, t: `5"On — rep ${r}/8, série ${s}/2 (20 mm)`, tone: 'lime' });
+      onOff.push({ k: 'count', d: 5, t: `5"Off — rep ${r}/8`, tone: 'amber' });
     }
-    if (s < 2) seq.push({ k: 'count', d: J1_REST, t: 'Repos entre séries', tone: 'amber' });
+    if (s < 2) onOff.push(repos('Repos entre séries'));
   }
-  return seq;
+  return [
+    { titre: '3 doigts tendus', badge: '4 × 5 s', seq: doigts },
+    { titre: 'Traction lestée 1RM', badge: '5 essais', seq: oneRm },
+    { titre: '5"On / 5"Off 20 mm', badge: '2 × 8 reps', seq: onOff },
+  ];
 }
 
 type Tier = 'debutant' | 'inter' | 'avance';

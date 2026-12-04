@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Spec, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -154,12 +154,13 @@ describe('générateur de séances', () => {
     expect(g.blocs.map((b) => `${b.titre} ${b.detail}`).join(' ')).not.toContain('undefined');
     expect(g.blocs[0].titre).toBe('Échauffement jaune');
   });
-  it('J1 vendredi : 4 suspensions de 5 s, 5 essais 1RM, 5"On/5"Off chronométré, repos de 3 min entre séries et exercices', () => {
-    const seq = j1Spec();
-    expect(seq.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(4 + 32);
-    expect(seq.filter((s) => s.k === 'wait')).toHaveLength(5);
-    expect(seq.filter((s) => s.k === 'count' && s.d !== 5).every((s) => s.d === 180)).toBe(true);
-    expect(seq.at(-1)?.t).toContain('5"Off');
+  it('J1 vendredi : un chrono par exercice (3 doigts, 1RM, 5"On/5"Off), repos de 3 min entre séries et avant chaque exercice', () => {
+    const [doigts, oneRm, onOff] = j1Exos().map((e) => e.seq);
+    expect(doigts.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(4);
+    expect(oneRm.filter((s) => s.k === 'wait')).toHaveLength(5);
+    expect(onOff.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(32);
+    expect([doigts, oneRm, onOff].flat().filter((s) => s.k === 'count' && s.d !== 5).every((s) => s.d === 180)).toBe(true);
+    expect(onOff.at(-1)?.t).toContain('5"Off');
   });
   it('volume : échauffement à objectif −4 puis −3, niveaux 5x valides', () => {
     const g = generateSeance(ctx({ type: 'volume', objectif: '6c' }));

@@ -4,11 +4,11 @@ import type { AppData, Tab } from '../App';
 import { db, PROFIL_LABELS } from '../db';
 import { Btn, Card, Chip, Tag, TimerCard } from '../components/ui';
 import { Aide } from '../components/Aide';
-import { SeqTimerCard } from '../components/SeqTimerCard';
+import { SeqExoSwitcher, SeqTimerCard } from '../components/SeqTimerCard';
 import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Spec, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
+import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Exos, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
 import { ReadinessSheet } from './ReadinessSheet';
 
 export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date; go: (t: Tab) => void }) {
@@ -32,7 +32,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const bSpec = blocageSpec(cfg, cyc);
   const j3Spec = enduranceDoigtsSpec(cfg, lest3);
   const rSpec = renfoSpec(cfg, cyc);
-  const j1Seq = j1Spec();
+  const j1Seq = j1Exos();
   const fBest = fingerBestByHold(data.finger);
   const pStats = profileSuccessStats(data.voies);
   const cVerdict = coachLevelVerdict(data.voies, cfg.grade, now);
@@ -192,18 +192,14 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               </p>
             )}
           </SeqTimerCard>
-          <SeqTimerCard
-            title={`Chrono · J1 — 3 doigts, 1RM et 5"/5"`}
-            badge="3 min de repos"
-            seq={j1Seq}
-          >
+          <SeqExoSwitcher exos={j1Seq}>
             <div className="mt-2 space-y-1">
               <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Suspension 20 mm</span> : charge de référence +{refs?.doigtsMax ?? 10} kg (mesurée au bilan) ; poutre selon le curseur de niveau.</p>
               <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p>
               <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +{refs?.bras ?? 25} kg (mesuré au bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p>
               <p className="font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p>
             </div>
-          </SeqTimerCard>
+          </SeqExoSwitcher>
         </>
       )}
 
