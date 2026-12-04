@@ -5,7 +5,7 @@ import { rotationFor } from '../src/lib/cycles';
 import { readinessAssessment, ready7a } from '../src/lib/readiness';
 import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
-import { blocageSpec, coachLevelVerdict, cotationDuRatio, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
+import { blocageSpec, coachLevelVerdict, cotationDuRatio, cycleInfo, enduranceCycles, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
@@ -44,6 +44,12 @@ describe('ratio de charge (PDC + lest) / PDC', () => {
     expect(cotationDuRatio(1.0, 'doigts')).toBe('6a');
     expect(cotationDuRatio(1.25, 'doigts')).toBe('6c+');
     expect(cotationDuRatio(1.9, 'doigts')).toBe('9a');
+    expect(enduranceCycles('5b')).toBeNull();
+    expect(enduranceCycles('5c')).toBe(10);
+    expect(enduranceCycles('7a')).toBe(12);
+    expect(enduranceCycles('7c')).toBe(18);
+    expect(enduranceCycles('8a+')).toBe(24);
+    expect(enduranceCycles('8b')).toBeNull();
   });
 });
 

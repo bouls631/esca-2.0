@@ -30,6 +30,18 @@ export function cotationDuRatio(ratio: number | null, type: 'traction' | 'doigts
   return [...table].reverse().find(([seuil]) => ratio >= seuil)?.[1] ?? null;
 }
 
+/** Échelle 4a → 9c+ (le « + » est le demi-cran). La salle s'arrête à 8a+. */
+const COTATIONS: string[] = [];
+for (let n = 4; n <= 9; n++) for (const l of ['a', 'b', 'c']) COTATIONS.push(`${n}${l}`, `${n}${l}+`);
+const ENDURANCE_CYCLES: [string, number][] = [['5c', 10], ['6b+', 12], ['7a+', 18], ['7c+', 24]];
+
+/** Cycles 7on/3off à 60 % du 1RM doigts, selon la cotation (null hors 5c → 8a+). */
+export function enduranceCycles(cotation: string | null): number | null {
+  const i = cotation ? COTATIONS.indexOf(cotation) : -1;
+  if (i < 0 || i > COTATIONS.indexOf('8a+')) return null;
+  return [...ENDURANCE_CYCLES].reverse().find(([debut]) => i >= COTATIONS.indexOf(debut))?.[1] ?? null;
+}
+
 /** Pas de charge du 3"/3" : +2,5 kg ≈ 2-3 % de la charge totale (ACSM 2-10 %, Lattice 1-3 % doigts). */
 export const ONOFF3_STEP = 2.5;
 
