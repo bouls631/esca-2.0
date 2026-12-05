@@ -333,10 +333,10 @@ export function mobiliteSpec(cfg: LevelConfig) {
   return { tier, hold, rounds: MOB_ROUNDS, items, seq, minutes: Math.round(total / 60) };
 }
 
-const RENFO_ITEMS: { titre: string; reps: Record<Tier, string>; rest: number }[] = [
+const RENFO_ITEMS: { titre: string; reps: Record<Tier, string>; rest: number; hold?: Record<Tier, number> }[] = [
   { titre: 'Fentes bulgares', reps: { debutant: '8 par jambe', inter: '10 par jambe', avance: '12 par jambe, pied arrière surélevé' }, rest: 90 },
   { titre: 'Pompes', reps: { debutant: '10 sur les genoux', inter: '12 classiques', avance: '10 pieds surélevés' }, rest: 75 },
-  { titre: 'Gainage latéral', reps: { debutant: '20 s par côté', inter: '30 s par côté', avance: '40 s par côté' }, rest: 60 },
+  { titre: 'Gainage latéral', reps: { debutant: '20 s par côté', inter: '30 s par côté', avance: '40 s par côté' }, rest: 60, hold: { debutant: 20, inter: 30, avance: 40 } },
   { titre: 'Y-T-W épaules', reps: { debutant: '8 de chaque lettre', inter: '8 de chaque lettre, lent', avance: '10 de chaque lettre, lent' }, rest: 60 },
   { titre: 'Poignets', reps: { debutant: '15 extensions, bouteille 1 L', inter: '15 extensions, bouteille 1,5 L', avance: '15 extensions + flexions, haltère 2 kg' }, rest: 60 },
 ];
@@ -349,7 +349,13 @@ export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const seq: SeqStep[] = [];
   RENFO_ITEMS.forEach((it, idx) => {
     for (let s = 1; s <= sets; s++) {
-      seq.push({ k: 'wait', t: `${it.titre} (${it.reps[tier]}) — série ${s}/${sets}`, tone: 'lime' });
+      if (it.hold) {
+        const d = it.hold[tier];
+        seq.push({ k: 'count', d, t: `${it.titre} gauche — série ${s}/${sets}`, tone: 'lime' });
+        seq.push({ k: 'count', d, t: `${it.titre} droite — série ${s}/${sets}`, tone: 'lime' });
+      } else {
+        seq.push({ k: 'wait', t: `${it.titre} (${it.reps[tier]}) — série ${s}/${sets}`, tone: 'lime' });
+      }
       if (s < sets || idx < RENFO_ITEMS.length - 1) {
         seq.push({ k: 'count', d: it.rest, t: `Repos — ${it.titre.toLowerCase()}`, tone: 'amber' });
       }

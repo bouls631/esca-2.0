@@ -63,7 +63,9 @@ export default function App() {
         <p className="font-mono text-xs text-zinc-500">{format(now, "EEEE d MMMM", { locale: fr })}</p>
       </header>
       <main className="mx-auto w-full max-w-md flex-1 space-y-3 px-3 pt-3 pb-24" style={{ minHeight: 'calc(100vh - 120px)' }}>
-        {tab === 'today' && <Aujourdhui data={data} now={now} go={setTab} />}
+        <div className={tab === 'today' ? undefined : 'hidden'}>
+          <Aujourdhui data={data} now={now} go={setTab} />
+        </div>
         {tab === 'seance' && <SeanceScreen data={data} now={now} go={setTab} />}
         {tab === 'salle' && <Salle data={data} now={now} />}
         {tab === 'stats' && <Stats data={data} now={now} />}

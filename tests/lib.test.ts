@@ -398,7 +398,8 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     expect(renfoSpec(levelConfig(9), s2).sets).toBe(4);
     expect(renfoSpec(levelConfig(1), s2).sets).toBe(2);
     expect(renfoSpec(levelConfig(5), s4).sets).toBe(2);
-    expect(renfoSpec(levelConfig(5), s2).seq.filter((p) => p.k === 'wait').length).toBe(15);
+    expect(renfoSpec(levelConfig(5), s2).seq.filter((p) => p.k === 'wait').length).toBe(12);
+    expect(renfoSpec(levelConfig(5), s2).seq.filter((p) => p.k === 'count' && p.d === 30).length).toBe(6);
   });
 
   it('planning validé : lundi blocage allégé, vendredi doigts, dimanche J3', () => {
