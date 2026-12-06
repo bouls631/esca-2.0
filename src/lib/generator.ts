@@ -228,8 +228,8 @@ function renfoPlan(series: number): Bloc[] {
   return [
     bloc('Fentes bulgares', `${series} × 10 par jambe.`, { restMin: 2 }),
     bloc('Pompes', `${series} × 12, poignets neutres.`, { restMin: 2 }),
-    bloc('Gainage latéral', `${series} × 30 s par côté.`, { restMin: 1 }),
-    bloc('Y-T-W épaules', `${series} × 8 de chaque lettre, lent.`, { restMin: 1 }),
+    bloc('Gainage latéral', `${series} × 30 s par côté.`, { restMin: 2 }),
+    bloc('Y-T-W épaules', `${series} × 8 de chaque lettre, lent.`, { restMin: 2 }),
   ];
 }
 

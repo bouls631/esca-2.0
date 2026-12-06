@@ -145,16 +145,16 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
     for (let s = 1; s <= sets; s++) {
       setup(`Mise en place — suspension longue ${s}/${sets}`);
       seq.push({ k: 'count', d: 30, t: `Suspension longue facile ${s}/${sets} (40 mm, sans forcer)`, tone: 'lime' });
-      if (s < sets) seq.push({ k: 'count', d: 60, t: 'Repos', tone: 'amber' });
+      if (s < sets) seq.push({ k: 'count', d: 120, t: 'Repos', tone: 'amber' });
     }
     return {
-      week, mode: 'recovery' as FingerMode, hold: '40mm', sets, work: 30, rest: 60,
+      week, mode: 'recovery' as FingerMode, hold: '40mm', sets, work: 30, rest: 120,
       badge: 'Récupération',
       hint: 'Semaine 4 : on laisse les tendons assimiler. Suspensions très faciles, aucune douleur.',
       meta: [
         { label: 'Séries', val: '2' },
         { label: 'Tenue', val: '30s' },
-        { label: 'Repos', val: '60s' },
+        { label: 'Repos', val: '120s' },
       ],
       seq,
     };
@@ -215,7 +215,7 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
   };
 }
 
-const HOME_REST = [120, 90, 90, 45];
+const HOME_REST = [120, 120, 120, 120];
 
 export function homeSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
@@ -266,8 +266,8 @@ export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
   return timedSpec([
     { titre: 'Blocage 1 bras 90°', reps: '5 s par côté', rest: 120 },
-    { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 90 },
-    { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 90 },
+    { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120 },
+    { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 120 },
   ], sets);
 }
 
@@ -346,11 +346,11 @@ export function mobiliteSpec(cfg: LevelConfig) {
 }
 
 const RENFO_ITEMS: { titre: string; reps: Record<Tier, string>; rest: number; hold?: Record<Tier, number> }[] = [
-  { titre: 'Fentes bulgares', reps: { debutant: '8 par jambe', inter: '10 par jambe', avance: '12 par jambe, pied arrière surélevé' }, rest: 90 },
-  { titre: 'Pompes', reps: { debutant: '10 sur les genoux', inter: '12 classiques', avance: '10 pieds surélevés' }, rest: 75 },
-  { titre: 'Gainage latéral', reps: { debutant: '20 s par côté', inter: '30 s par côté', avance: '40 s par côté' }, rest: 60, hold: { debutant: 20, inter: 30, avance: 40 } },
-  { titre: 'Y-T-W épaules', reps: { debutant: '8 de chaque lettre', inter: '8 de chaque lettre, lent', avance: '10 de chaque lettre, lent' }, rest: 60 },
-  { titre: 'Poignets', reps: { debutant: '15 extensions, bouteille 1 L', inter: '15 extensions, bouteille 1,5 L', avance: '15 extensions + flexions, haltère 2 kg' }, rest: 60 },
+  { titre: 'Fentes bulgares', reps: { debutant: '8 par jambe', inter: '10 par jambe', avance: '12 par jambe, pied arrière surélevé' }, rest: 120 },
+  { titre: 'Pompes', reps: { debutant: '10 sur les genoux', inter: '12 classiques', avance: '10 pieds surélevés' }, rest: 120 },
+  { titre: 'Gainage latéral', reps: { debutant: '20 s par côté', inter: '30 s par côté', avance: '40 s par côté' }, rest: 120, hold: { debutant: 20, inter: 30, avance: 40 } },
+  { titre: 'Y-T-W épaules', reps: { debutant: '8 de chaque lettre', inter: '8 de chaque lettre, lent', avance: '10 de chaque lettre, lent' }, rest: 120 },
+  { titre: 'Poignets', reps: { debutant: '15 extensions, bouteille 1 L', inter: '15 extensions, bouteille 1,5 L', avance: '15 extensions + flexions, haltère 2 kg' }, rest: 120 },
 ];
 
 /** Renforcement du samedi (hors anneaux, déjà couverts au lundi) : séries et charge selon le niveau, décharge en S4/S8/S12. */
