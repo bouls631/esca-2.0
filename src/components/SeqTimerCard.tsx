@@ -61,6 +61,7 @@ export function SeqTimerCard({
   const [left, setLeft] = useState<number>(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [paused, setPaused] = useState(false);
+  const [awaiting, setAwaiting] = useState(false);
   const resumeRef = useRef(false);
 
   const running = stepIdx >= 0 && stepIdx < seq.length;
@@ -96,15 +97,7 @@ export function SeqTimerCard({
         if (prev <= 1) {
           clearTick();
           alerte();
-          setStepIdx((idx) => {
-            const next = idx + 1;
-            if (next >= seq.length) {
-              timer.stop();
-              onComplete?.();
-              return -1;
-            }
-            return next;
-          });
+          setAwaiting(true);
           return 0;
         }
         return prev - 1;
@@ -122,6 +115,7 @@ export function SeqTimerCard({
     clearTick();
     timer.stop();
     setPaused(false);
+    setAwaiting(false);
     setStepIdx(-1);
     setLeft(0);
   }
@@ -147,6 +141,7 @@ export function SeqTimerCard({
       stop();
       onComplete?.();
     } else {
+      setAwaiting(false);
       setStepIdx(n);
     }
   }
@@ -154,6 +149,7 @@ export function SeqTimerCard({
   function prev() {
     if (stepIdx > 0) {
       setPaused(false);
+      setAwaiting(false);
       setStepIdx(stepIdx - 1);
     }
   }
@@ -185,7 +181,7 @@ export function SeqTimerCard({
             ? 'Lance la séquence guidée'
             : current.k === 'wait'
               ? `${current.t} — valide quand la série est faite`
-              : paused ? `${current.t} — en pause` : current.t}
+              : awaiting ? `Fini — ensuite : ${seq[stepIdx + 1]?.t ?? 'fin de séquence'}` : paused ? `${current.t} — en pause` : current.t}
         </p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
           <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
@@ -194,7 +190,7 @@ export function SeqTimerCard({
           {!running && <Btn onClick={start}>Démarrer</Btn>}
           {running && <Btn variant="ghost" disabled={stepIdx === 0} onClick={prev}>◀ Précédent</Btn>}
           {running && <Btn onClick={next}>{current?.k === 'wait' ? 'Série faite ▶' : 'Suivant ▶'}</Btn>}
-          {running && current?.k === 'count' && <Btn variant="ghost" onClick={togglePause}>{paused ? 'Reprendre' : 'Pause'}</Btn>}
+          {running && current?.k === 'count' && !awaiting && <Btn variant="ghost" onClick={togglePause}>{paused ? 'Reprendre' : 'Pause'}</Btn>}
           {running && <Btn variant="ghost" onClick={stop}>Stop</Btn>}
         </div>
       </div>

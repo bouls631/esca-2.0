@@ -12,6 +12,7 @@ export const HOLD_LABELS: Record<string, string> = {
   '8mm': '8mm — micro',
 };
 export const FINGER_SETUP_S = 10;
+const setupStep = (t: string): SeqStep => ({ k: 'count', d: FINGER_SETUP_S, t, tone: 'sky' });
 
 /** Ratio de charge des tests suspension/traction : (PDC + lest) / PDC. */
 export function ratioLest(pdc: number, lest: number): number | null {
@@ -245,6 +246,7 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
       if (it.onOff) {
         const { on, off, reps } = it.onOff;
         for (let r = 1; r <= reps; r++) {
+          if (r === 1) seq.push(setupStep(`Mise en place — ${it.titre} série ${s}/${sets}`));
           seq.push({ k: 'count', d: on, t: `${it.titre} On — rep ${r}/${reps}, série ${s}/${sets}`, tone: 'lime' });
           seq.push({ k: 'count', d: off, t: `Off — rep ${r}/${reps}`, tone: 'amber' });
         }
@@ -287,6 +289,7 @@ export function j1Exos(): { titre: string; badge: string; seq: SeqStep[] }[] {
   const repos = (t: string): SeqStep => ({ k: 'count', d: J1_REST, t, tone: 'amber' });
   const doigts: SeqStep[] = [];
   for (let s = 1; s <= 4; s++) {
+    doigts.push(setupStep(`Mise en place — 3 doigts série ${s}/4`));
     doigts.push({ k: 'count', d: 5, t: `3 doigts tendus 5 s — série ${s}/4`, tone: 'lime' });
     if (s < 4) doigts.push(repos('Repos entre séries'));
   }
@@ -297,6 +300,7 @@ export function j1Exos(): { titre: string; badge: string; seq: SeqStep[] }[] {
   }
   const onOff: SeqStep[] = [repos('Repos avant le 5"On/5"Off')];
   for (let s = 1; s <= 2; s++) {
+    onOff.push(setupStep(`Mise en place — 5"/5" série ${s}/2`));
     for (let r = 1; r <= 8; r++) {
       onOff.push({ k: 'count', d: 5, t: `5"On — rep ${r}/8, série ${s}/2 (20 mm)`, tone: 'lime' });
       onOff.push({ k: 'count', d: 5, t: `5"Off — rep ${r}/8`, tone: 'amber' });
@@ -359,6 +363,7 @@ export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo) {
     for (let s = 1; s <= sets; s++) {
       if (it.hold) {
         const d = it.hold[tier];
+        seq.push(setupStep(`Mise en place — ${it.titre} série ${s}/${sets}`));
         seq.push({ k: 'count', d, t: `${it.titre} gauche — série ${s}/${sets}`, tone: 'lime' });
         seq.push({ k: 'count', d, t: `${it.titre} droite — série ${s}/${sets}`, tone: 'lime' });
       } else {

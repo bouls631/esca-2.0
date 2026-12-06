@@ -176,7 +176,7 @@ describe('générateur de séances', () => {
     expect(doigts.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(4);
     expect(oneRm.filter((s) => s.k === 'wait')).toHaveLength(5);
     expect(onOff.filter((s) => s.k === 'count' && s.d === 5)).toHaveLength(32);
-    expect([doigts, oneRm, onOff].flat().filter((s) => s.k === 'count' && s.d !== 5).every((s) => s.d === 180)).toBe(true);
+    expect([doigts, oneRm, onOff].flat().filter((s) => s.k === 'count' && s.d !== 5).every((s) => s.d === 180 || s.d === 10)).toBe(true);
     expect(onOff.at(-1)?.t).toContain('5"Off');
   });
   it('volume : échauffement à objectif −4 puis −3, niveaux 5x valides', () => {
