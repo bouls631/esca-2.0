@@ -188,12 +188,12 @@ export function SeqTimerCard({
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
           <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
-        <div className="mt-3 flex items-center justify-center gap-2">
-          {!running && <Btn onClick={start}>Démarrer</Btn>}
-          {running && <Btn variant="ghost" disabled={stepIdx === 0} onClick={prev}>◀ Précédent</Btn>}
-          {running && <Btn onClick={next}>{current?.k === 'wait' ? 'Série faite ▶' : 'Suivant ▶'}</Btn>}
-          {running && current?.k === 'count' && !awaiting && <Btn variant="ghost" onClick={togglePause}>{paused ? 'Reprendre' : 'Pause'}</Btn>}
-          {running && <Btn variant="ghost" onClick={stop}>Stop</Btn>}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {!running && <Btn className="col-span-2 w-full" onClick={start}>Démarrer</Btn>}
+          {running && <Btn className="w-full" variant="ghost" disabled={stepIdx === 0} onClick={prev}>◀ Précédent</Btn>}
+          {running && <Btn className="w-full" onClick={next}>{current?.k === 'wait' ? 'Série faite ▶' : 'Suivant ▶'}</Btn>}
+          {running && current?.k === 'count' && !awaiting && <Btn className="w-full" variant="ghost" onClick={togglePause}>{paused ? 'Reprendre' : 'Pause'}</Btn>}
+          {running && <Btn className="w-full" variant="ghost" onClick={stop}>Stop</Btn>}
         </div>
       </div>
       {children}
