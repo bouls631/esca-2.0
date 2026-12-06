@@ -60,6 +60,8 @@ export function SeqTimerCard({
   const [stepIdx, setStepIdx] = useState<number>(-1);
   const [left, setLeft] = useState<number>(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [paused, setPaused] = useState(false);
+  const resumeRef = useRef(false);
 
   const running = stepIdx >= 0 && stepIdx < seq.length;
   const current = running ? seq[stepIdx] : null;
@@ -77,14 +79,18 @@ export function SeqTimerCard({
 
   useEffect(() => {
     clearTick();
-    if (!current) return;
+    if (!current || paused) return;
     if (current.k === 'wait') {
       setLeft(0);
       return;
     }
-    const duration = current.d ?? 10;
-    setLeft(duration);
-    if (current.tone === 'amber') timer.startSec(duration);
+    if (resumeRef.current) {
+      resumeRef.current = false;
+    } else {
+      const duration = current.d ?? 10;
+      setLeft(duration);
+      if (current.tone === 'amber') timer.startSec(duration);
+    }
     intervalRef.current = setInterval(() => {
       setLeft((prev) => {
         if (prev <= 1) {
@@ -104,7 +110,7 @@ export function SeqTimerCard({
         return prev - 1;
       });
     }, 1000);
-  }, [stepIdx]);
+  }, [stepIdx, paused]);
 
   function start() {
     if (seq.length === 0) return;
@@ -115,12 +121,26 @@ export function SeqTimerCard({
   function stop() {
     clearTick();
     timer.stop();
+    setPaused(false);
     setStepIdx(-1);
     setLeft(0);
   }
 
+  function togglePause() {
+    if (paused) {
+      resumeRef.current = true;
+      timer.resume();
+      setPaused(false);
+    } else {
+      clearTick();
+      timer.pause();
+      setPaused(true);
+    }
+  }
+
   function next() {
     if (!current) return;
+    setPaused(false);
     alerte();
     const n = stepIdx + 1;
     if (n >= seq.length) {
@@ -132,7 +152,10 @@ export function SeqTimerCard({
   }
 
   function prev() {
-    if (stepIdx > 0) setStepIdx(stepIdx - 1);
+    if (stepIdx > 0) {
+      setPaused(false);
+      setStepIdx(stepIdx - 1);
+    }
   }
 
   const pct = current && current.k === 'count' && current.d ? ((current.d - left) / current.d) * 100 : 0;
@@ -162,7 +185,7 @@ export function SeqTimerCard({
             ? 'Lance la séquence guidée'
             : current.k === 'wait'
               ? `${current.t} — valide quand la série est faite`
-              : current.t}
+              : paused ? `${current.t} — en pause` : current.t}
         </p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
           <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
@@ -171,6 +194,7 @@ export function SeqTimerCard({
           {!running && <Btn onClick={start}>Démarrer</Btn>}
           {running && <Btn variant="ghost" disabled={stepIdx === 0} onClick={prev}>◀ Précédent</Btn>}
           {running && <Btn onClick={next}>{current?.k === 'wait' ? 'Série faite ▶' : 'Suivant ▶'}</Btn>}
+          {running && current?.k === 'count' && <Btn variant="ghost" onClick={togglePause}>{paused ? 'Reprendre' : 'Pause'}</Btn>}
           {running && <Btn variant="ghost" onClick={stop}>Stop</Btn>}
         </div>
       </div>
