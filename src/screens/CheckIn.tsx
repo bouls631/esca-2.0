@@ -77,6 +77,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       day,
       limite: dernierBilan?.limite ?? null,
       lestOnOff3: data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, data.profile.lestDoigts ?? dernierBilan?.scores.doigtsMax ?? null),
+      lestTraction: data.profile.lestTraction ?? dernierBilan?.scores.bras ?? null,
     });
     const ck: Checkin = {
       date: key,

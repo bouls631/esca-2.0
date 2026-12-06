@@ -20,6 +20,7 @@ export interface GenCtx {
   day?: number; // 0 = dimanche, 1 = lundi, 5 = vendredi (plan maison du jour)
   limite?: Limite | null; // facteur limitant du bilan initial
   lestOnOff3?: number | null; // charge actuelle du 3"/3" sur 20 mm
+  lestTraction?: number | null; // lest de traction 1RM (Réglages, sinon bilan)
 }
 
 let seq = 0;
@@ -62,7 +63,7 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
   if (ctx.location === 'maison') {
     const why = ctx.maisonSeries === 2 ? ' — dernière séance maison dure, on allège' : ctx.maisonSeries === 4 ? ' — dernière séance maison facile, on monte' : '';
     const blocs = ctx.day === 1 ? blocagePlan(ctx.maisonSeries)
-      : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries)
+      : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries, ctx.lestTraction)
         : ctx.day === 6 ? renfoPlan(ctx.maisonSeries)
           : ctx.day === 0 ? endurancePlan(ctx.maisonSeries, ctx.lestOnOff3)
             : maisonPlan(ctx.maisonSeries);
@@ -214,11 +215,11 @@ function blocagePlan(series: number): Bloc[] {
   ];
 }
 
-function doigtsPlan(series: number): Bloc[] {
+function doigtsPlan(series: number, lestTraction?: number | null): Bloc[] {
   return [
     bloc('Poutre', `${series} séries, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
     bloc('3 doigts tendus', '4 × 5 s à 0 kg de lest, à ajuster selon ta sensation.', { restMin: 3 }),
-    bloc('Traction lestée 1RM', '5 essais à +25 kg (charge de référence), vitesse maximale et 1 s de verrouillage.', { restMin: 3 }),
+    bloc('Traction lestée 1RM', `5 essais à ${lestTraction == null ? 'lest à renseigner dans Réglages' : `+${lestTraction} kg`}, vitesse maximale et 1 s de verrouillage.`, { restMin: 3 }),
     bloc('5"On/5"Off 20 mm', '2 séries, 5 → 8 reps, arrêt à 6 min.', { restMin: 3 }),
   ];
 }

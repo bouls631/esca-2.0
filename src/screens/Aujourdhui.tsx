@@ -28,6 +28,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
   const maxDoigts = data.profile.lestDoigts ?? lastBilan?.scores.doigtsMax ?? null;
   const lest3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
+  const lestTrac = data.profile.lestTraction ?? refs?.bras ?? null;
   const fSpec = fingerSpec(cfg, cyc);
   const bSpec = blocageSpec(cfg, cyc);
   const j3Spec = enduranceDoigtsSpec(cfg, lest3);
@@ -197,7 +198,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               ),
             },
             { ...j1Seq[0], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p> },
-            { ...j1Seq[1], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à +{refs?.bras ?? 25} kg (mesuré au bilan), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p> },
+            { ...j1Seq[1], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à <b className="text-emerald-400">{lestTrac == null ? 'lest à renseigner dans Réglages' : `+${lestTrac} kg`}</b> (ton 1RM traction), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p> },
             { ...j1Seq[2], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p> },
           ]} />
         </>
