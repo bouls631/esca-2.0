@@ -97,7 +97,9 @@ export function SeqTimerCard({
         if (prev <= 1) {
           clearTick();
           alerte();
-          setAwaiting(true);
+          const nxt = seq[stepIdx + 1];
+          if (!nxt || nxt.k === 'wait' || nxt.tone === 'sky') setAwaiting(true);
+          else setStepIdx(stepIdx + 1);
           return 0;
         }
         return prev - 1;
