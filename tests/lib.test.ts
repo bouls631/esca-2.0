@@ -412,7 +412,8 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     expect(lundi.items.every((i) => i.rest <= 120)).toBe(true);
     expect(vendredi.mode).toBe('repeaters');
     expect(dimanche.items.every((i) => i.rest === 600)).toBe(true);
-    expect(dimanche.seq.filter((p) => p.k === 'wait').length).toBe(6);
+    expect(dimanche.seq.filter((p) => p.k === 'wait').length).toBe(dimanche.sets);
+    expect(dimanche.seq.filter((p) => p.k === 'count' && p.d === 7).length).toBe(3 * dimanche.sets);
   });
 
   it('désigne le profil faible et le verdict coach sur 21 jours', () => {

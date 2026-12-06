@@ -238,11 +238,19 @@ export function homeSpec(cfg: LevelConfig, cyc: CycleInfo) {
   return { sets, items, seq };
 }
 
-function timedSpec(items: { titre: string; reps: string; rest: number }[], sets: number) {
+function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: { on: number; off: number; reps: number } }[], sets: number) {
   const seq: SeqStep[] = [];
   items.forEach((it, idx) => {
     for (let s = 1; s <= sets; s++) {
-      seq.push({ k: 'wait', t: `${it.titre} (${it.reps}) — série ${s}/${sets}`, tone: 'lime' });
+      if (it.onOff) {
+        const { on, off, reps } = it.onOff;
+        for (let r = 1; r <= reps; r++) {
+          seq.push({ k: 'count', d: on, t: `${it.titre} On — rep ${r}/${reps}, série ${s}/${sets}`, tone: 'lime' });
+          seq.push({ k: 'count', d: off, t: `Off — rep ${r}/${reps}`, tone: 'amber' });
+        }
+      } else {
+        seq.push({ k: 'wait', t: `${it.titre} (${it.reps}) — série ${s}/${sets}`, tone: 'lime' });
+      }
       if (s < sets || idx < items.length - 1) {
         seq.push({ k: 'count', d: it.rest, t: `Repos — ${it.titre.toLowerCase()}`, tone: 'amber' });
       }
@@ -267,8 +275,8 @@ export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null
   const leste = lestOnOff3 == null ? 'lest à renseigner' : `+${lestOnOff3} kg`;
   return timedSpec([
     { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: 600 },
-    { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: 600 },
-    { titre: '3"On/3"Off (20 mm)', reps: `7 reps, ${leste}`, rest: 600 },
+    { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: 600, onOff: { on: 7, off: 3, reps: 3 } },
+    { titre: '3"On/3"Off (20 mm)', reps: `7 reps, ${leste}`, rest: 600, onOff: { on: 3, off: 3, reps: 7 } },
   ], sets);
 }
 
