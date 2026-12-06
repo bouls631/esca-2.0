@@ -250,7 +250,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
           <div className="mt-2 space-y-1">
             {j3Spec.items.map((it) => (
               <p key={it.titre} className="font-mono text-xs text-zinc-400">
-                • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.reps} (repos 10 min)
+                • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.reps} (repos 3 min)
               </p>
             ))}
           </div>
@@ -272,7 +272,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               </>
             )}
           </div>
-          <Aide text={`J3 : volume de tirage et endurance des doigts, 10 min de repos entre chaque série. Le test readiness reste isolé avant. Le 3"/3" se fait sur 20 mm : charge = 90 % de (PDC + charge max 5 s sur 20 mm) − PDC, pas la 1RM traction. +2,5 kg après 2 dimanches réussis d'affilée (règle 2-for-2, ACSM 2-10 %), −2,5 kg au premier échec ; les tendons des doigts s'adaptent plus lentement (Lattice : paliers 1-3 %).`} />
+          <Aide text={`J3 : volume de tirage et endurance des doigts, 3 min de repos entre séries et entre exercices (valeurs des protocoles 7/3 courants). Le test readiness reste isolé avant. Le 3"/3" se fait sur 20 mm : charge = 90 % de (PDC + charge max 5 s sur 20 mm) − PDC, pas la 1RM traction. +2,5 kg après 2 dimanches réussis d'affilée (règle 2-for-2, ACSM 2-10 %), −2,5 kg au premier échec ; les tendons des doigts s'adaptent plus lentement (Lattice : paliers 1-3 %).`} />
         </SeqTimerCard>
       )}
 

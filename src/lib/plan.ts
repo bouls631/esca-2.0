@@ -271,14 +271,14 @@ export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
   ], sets);
 }
 
-/** Dimanche — J3 : endurance des doigts et volume de tirage (repos 10 min entre séries). */
+/** Dimanche — J3 : endurance des doigts et volume de tirage (repos 3 min entre séries et entre exercices). */
 export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null) {
   const sets = Math.max(2, cfg.strengthSets - 1);
   const leste = lestOnOff3 == null ? 'lest à renseigner' : `+${lestOnOff3} kg`;
   return timedSpec([
-    { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: 600 },
-    { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: 600, onOff: { on: 7, off: 3, reps: 3 } },
-    { titre: '3"On/3"Off (20 mm)', reps: `7 reps, ${leste}`, rest: 600, onOff: { on: 3, off: 3, reps: 7 } },
+    { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: FINGER_SERIES_REST },
+    { titre: '7"On/3"Off 20 mm', reps: '3 reps (3 → 6)', rest: FINGER_SERIES_REST, onOff: { on: 7, off: 3, reps: 3 } },
+    { titre: '3"On/3"Off (20 mm)', reps: `7 reps, ${leste}`, rest: FINGER_SERIES_REST, onOff: { on: 3, off: 3, reps: 7 } },
   ], sets);
 }
 

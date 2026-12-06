@@ -236,9 +236,9 @@ function renfoPlan(series: number): Bloc[] {
 function endurancePlan(series: number, lestKg?: number | null): Bloc[] {
   const leste = lestKg == null ? 'leste à renseigner dans Réglages' : `+${lestKg} kg de lest (90 % de ta charge max 5 s sur 20 mm)`;
   return [
-    bloc('Traction cluster', `${series} × 10 reps (10 → 20), 10 min de repos entre séries.`, { restMin: 10 }),
-    bloc('7"On/3"Off 20 mm', `${series} × 3 reps (3 → 6), arrêt à 24 reps puis +5 kg.`, { restMin: 10 }),
-    bloc('3"On/3"Off (20 mm)', `${series} × 7 reps, ${leste}.`, { restMin: 10 }),
+    bloc('Traction cluster', `${series} × 10 reps (10 → 20), 3 min de repos entre séries.`, { restMin: 3 }),
+    bloc('7"On/3"Off 20 mm', `${series} × 3 reps (3 → 6), arrêt à 24 reps puis +5 kg.`, { restMin: 3 }),
+    bloc('3"On/3"Off (20 mm)', `${series} × 7 reps, ${leste}.`, { restMin: 3 }),
   ];
 }
 

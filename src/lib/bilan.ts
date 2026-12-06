@@ -27,7 +27,7 @@ export const LIMITE_LABELS: Record<Limite, string> = {
 const PRIORITY: Limite[] = ['doigts', 'technique', 'endurance', 'bras', 'mobilite', 'recup'];
 
 export const PRESCRIPTION: Record<Limite, string[]> = {
-  doigts: ['2 séances doigts/semaine (vendredi + dimanche)', '3 min de repos le vendredi, 10 min le dimanche', 'pas de fingerboard le lundi'],
+  doigts: ['2 séances doigts/semaine (vendredi + dimanche)', '3 min de repos entre séries le vendredi et le dimanche', 'pas de fingerboard le lundi'],
   technique: ['3 voies de lecture avant la séance', '1 vidéo de ta grimpe par semaine', 'pieds silencieux'],
   endurance: ['enchaînement jeudi, voie suivante après chaque chute', 'repos stricts 8–12 min', 'pas de second essai sur la voie ratée'],
   bras: ['+1 essai de traction lestée 1RM le vendredi', '2 à 5 min de repos entre essais'],
