@@ -96,7 +96,7 @@ S1 dévers/dalle · S2 toit/libre · S3 dièdre/dévers · S4 libre ou récupér
 - 2× cause « Mental » → respiration 4-7-8 + visualisation avant chaque séance.
 
 ### Planning hebdomadaire validé
-- **Lundi — J2 allégé** — blocage 2 bras 90° (10 s, lest progressif), front lever 1/4 et dips aux anneaux (3 reps), sans fingerboard : on arrive frais à la voie max de mardi.
+- **Lundi — J2 allégé** — blocage 2 bras 90° (10 s, lest progressif comme le 3"/3"), front lever 1/4 et dips aux anneaux (3 reps), sans fingerboard : on arrive frais à la voie max de mardi.
 - **Mardi — voie max** — séance d'intensité, profils tournants, priorité au profil faible.
 - **Mercredi — repos complet** — pas de salle, pas de musculation, pas de doigts. Marche tranquille 20 min et sommeil.
 - **Jeudi — volume** — enchaînement de voies, chute → voie suivante, pas de nouvel essai.

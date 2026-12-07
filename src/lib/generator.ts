@@ -209,7 +209,7 @@ function maisonPlan(series: number): Bloc[] {
 
 function blocagePlan(series: number): Bloc[] {
   return [
-    bloc('Blocage 2 bras 90°', `${series} × 10 s, lest 0 kg puis +2,5 kg dès que 10 s sont tenues.`, { restMin: 2 }),
+    bloc('Blocage 2 bras 90°', `${series} × 10 s, lest selon ta progression (+2,5 kg après 2 réussites d'affilée).`, { restMin: 2 }),
     bloc('Front lever 1/4', `${series} × 15 s, alignement cheville-hanche-épaules. Objectif 30 s avant de passer en 1/2.`, { restMin: 2 }),
     bloc('Dips aux anneaux', `${series} × 3 reps, léger, coudes près du corps.`, { restMin: 2 }),
   ];

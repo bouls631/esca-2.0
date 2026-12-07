@@ -20,6 +20,9 @@ export interface Profile {
   onoff3Serie?: number; // réussites consécutives au 3"/3" (0 ou 1)
   onoff3Last?: 'ok' | 'rate'; // dernier résultat du 3"/3"
   onoff3LastDate?: string; // date du dernier résultat (un seul par dimanche)
+  lestBlocage?: number; // lest du blocage 2 bras 90° (kg), progression comme le 3"/3"
+  blocageSerie?: number; // réussites consécutives au blocage (0 ou 1)
+  blocageLastDate?: string; // date du dernier blocage noté (un seul par lundi)
 }
 
 export interface Checkin {

@@ -78,6 +78,18 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
     });
   }
 
+  async function logBlocage(reussi: boolean) {
+    if (data.profile.blocageLastDate === key) return;
+    const lestBloc = data.profile.lestBlocage ?? 0;
+    const next = onoff3Next(lestBloc, reussi, data.profile.blocageSerie ?? 0);
+    await db.profile.put({
+      ...data.profile, id: 'me',
+      lestBlocage: next.load,
+      blocageSerie: next.serie,
+      blocageLastDate: key,
+    });
+  }
+
   const dayLabel =
     dayN === 1 ? 'Lundi — Blocage et gainage allégés' :
     dayN === 2 ? 'Mardi — Voie max (intensité)' :
@@ -141,7 +153,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
           <Card>
             <p className="font-mono text-sm font-bold uppercase text-zinc-200">J2 allégé — pas de fingerboard</p>
             <p className="mt-1 font-mono text-xs text-zinc-400">
-              Blocage et gainage sans charger les doigts au max : on arrive frais à la voie max de mardi. Blocage lesté à 0 kg tant que 10 s au PDC ne sont pas tenues.
+              Blocage et gainage sans charger les doigts au max : on arrive frais à la voie max de mardi. Blocage 2 bras lesté : +2,5 kg après 2 réussites d&apos;affilée, comme le 3&quot;/3&quot;.
             </p>
             <Aide text="Le fingerboard est déplacé au vendredi, à trois jours de la voie max. Pas de test de force sur les doigts aujourd'hui." />
           </Card>
@@ -156,6 +168,17 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
                   • <span className="font-bold text-zinc-200">{it.titre}</span> : {it.reps} (repos {Math.floor(it.rest / 60)}:{String(it.rest % 60).padStart(2, '0')})
                 </p>
               ))}
+            </div>
+            <div className="mt-3 space-y-2 border-t border-zinc-800 pt-3">
+              <p className="font-mono text-xs text-zinc-300">
+                Blocage 2 bras : <b className="text-emerald-400">+{data.profile.lestBlocage ?? 0} kg</b>
+                {` · ${data.profile.blocageSerie ?? 0}/2 avant +2,5 kg`}
+              </p>
+              <div className="flex gap-2">
+                <Btn className="flex-1" disabled={data.profile.blocageLastDate === key} onClick={() => void logBlocage(true)}>✓ Réussi</Btn>
+                <Btn variant="danger" className="flex-1" disabled={data.profile.blocageLastDate === key} onClick={() => void logBlocage(false)}>✗ Raté</Btn>
+              </div>
+              {data.profile.blocageLastDate === key && <p className="font-mono text-[10px] text-zinc-500">Déjà noté ce lundi.</p>}
             </div>
           </SeqTimerCard>
         </>
