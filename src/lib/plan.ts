@@ -239,7 +239,7 @@ export function homeSpec(cfg: LevelConfig, cyc: CycleInfo) {
   return { sets, items, seq };
 }
 
-function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: { on: number; off: number; reps: number } }[], sets: number) {
+function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: { on: number; off: number; reps: number }; hold?: { d: number; sides?: string[] } }[], sets: number) {
   const seq: SeqStep[] = [];
   items.forEach((it, idx) => {
     for (let s = 1; s <= sets; s++) {
@@ -249,6 +249,11 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
           if (r === 1) seq.push(setupStep(`Mise en place — ${it.titre} série ${s}/${sets}`));
           seq.push({ k: 'count', d: on, t: `${it.titre} On — rep ${r}/${reps}, série ${s}/${sets}`, tone: 'lime' });
           seq.push({ k: 'count', d: off, t: `Off — rep ${r}/${reps}`, tone: 'amber' });
+        }
+      } else if (it.hold) {
+        seq.push(setupStep(`Mise en place — ${it.titre} série ${s}/${sets}`));
+        for (const side of it.hold.sides ?? ['']) {
+          seq.push({ k: 'count', d: it.hold.d, t: `${it.titre}${side ? ` ${side}` : ''} — série ${s}/${sets}`, tone: 'lime' });
         }
       } else {
         seq.push({ k: 'wait', t: `${it.titre} (${it.reps}) — série ${s}/${sets}`, tone: 'lime' });
@@ -265,8 +270,8 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
 export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
   return timedSpec([
-    { titre: 'Blocage 1 bras 90°', reps: '5 s par côté', rest: 120 },
-    { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120 },
+    { titre: 'Blocage 1 bras 90°', reps: '5 s par côté', rest: 120, hold: { d: 5, sides: ['gauche', 'droite'] } },
+    { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120, hold: { d: 15 } },
     { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 120 },
   ], sets);
 }

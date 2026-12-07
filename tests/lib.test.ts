@@ -410,6 +410,8 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     const dimanche = enduranceDoigtsSpec(cfg);
     expect(lundi.items.map((i) => i.titre)).toEqual(['Blocage 1 bras 90°', 'Front lever 1/4', 'Dips aux anneaux']);
     expect(lundi.items.every((i) => i.rest <= 120)).toBe(true);
+    expect(lundi.seq.filter((p) => p.k === 'count' && p.d === 10).length).toBe(2 * lundi.sets);
+    expect(lundi.seq.filter((p) => p.k === 'count' && p.d === 5).length).toBe(2 * lundi.sets);
     expect(vendredi.mode).toBe('repeaters');
     expect(dimanche.items.every((i) => i.rest === 180)).toBe(true);
     expect(dimanche.seq.filter((p) => p.k === 'wait').length).toBe(dimanche.sets);
