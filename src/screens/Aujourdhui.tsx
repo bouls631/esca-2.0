@@ -29,6 +29,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const maxDoigts = data.profile.lestDoigts ?? lastBilan?.scores.doigtsMax ?? null;
   const lest3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
   const lestTrac = data.profile.lestTraction ?? refs?.bras ?? null;
+  const lestBloc = data.profile.lestBlocage ?? lestTrac;
   const fSpec = fingerSpec(cfg, cyc);
   const bSpec = blocageSpec(cfg, cyc);
   const j3Spec = enduranceDoigtsSpec(cfg, lest3);
@@ -79,8 +80,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   }
 
   async function logBlocage(reussi: boolean) {
-    if (data.profile.blocageLastDate === key) return;
-    const lestBloc = data.profile.lestBlocage ?? 0;
+    if (lestBloc == null || data.profile.blocageLastDate === key) return;
     const next = onoff3Next(lestBloc, reussi, data.profile.blocageSerie ?? 0);
     await db.profile.put({
       ...data.profile, id: 'me',
@@ -171,12 +171,12 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
             </div>
             <div className="mt-3 space-y-2 border-t border-zinc-800 pt-3">
               <p className="font-mono text-xs text-zinc-300">
-                Blocage 2 bras : <b className="text-emerald-400">+{data.profile.lestBlocage ?? 0} kg</b>
-                {` · ${data.profile.blocageSerie ?? 0}/2 avant +2,5 kg`}
+                Blocage 2 bras : <b className="text-emerald-400">{lestBloc == null ? 'renseigne ton lest traction dans Réglages' : `+${lestBloc} kg`}</b>
+                {lestBloc != null && ` · ${data.profile.blocageSerie ?? 0}/2 avant +2,5 kg`}
               </p>
               <div className="flex gap-2">
-                <Btn className="flex-1" disabled={data.profile.blocageLastDate === key} onClick={() => void logBlocage(true)}>✓ Réussi</Btn>
-                <Btn variant="danger" className="flex-1" disabled={data.profile.blocageLastDate === key} onClick={() => void logBlocage(false)}>✗ Raté</Btn>
+                <Btn className="flex-1" disabled={lestBloc == null || data.profile.blocageLastDate === key} onClick={() => void logBlocage(true)}>✓ Réussi</Btn>
+                <Btn variant="danger" className="flex-1" disabled={lestBloc == null || data.profile.blocageLastDate === key} onClick={() => void logBlocage(false)}>✗ Raté</Btn>
               </div>
               {data.profile.blocageLastDate === key && <p className="font-mono text-[10px] text-zinc-500">Déjà noté ce lundi.</p>}
             </div>
