@@ -236,7 +236,7 @@ describe('générateur de séances', () => {
     const lundi = generateSeance(ctx({ location: 'maison', day: 1 })).blocs.map((b) => b.titre).join(' ');
     const vendredi = generateSeance(ctx({ location: 'maison', day: 5 })).blocs.map((b) => b.titre).join(' ');
     const dimanche = generateSeance(ctx({ location: 'maison', day: 0 })).blocs.map((b) => b.titre).join(' ');
-    expect(lundi).toContain('Blocage 1 bras 90°');
+    expect(lundi).toContain('Blocage 2 bras 90°');
     expect(lundi).not.toContain('lock-offs');
     expect(vendredi).toContain('1RM');
     expect(dimanche).toContain('7"On/3"Off');
@@ -408,10 +408,9 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     const lundi = blocageSpec(cfg, s2);
     const vendredi = fingerSpec(cfg, s2);
     const dimanche = enduranceDoigtsSpec(cfg);
-    expect(lundi.items.map((i) => i.titre)).toEqual(['Blocage 1 bras 90°', 'Front lever 1/4', 'Dips aux anneaux']);
+    expect(lundi.items.map((i) => i.titre)).toEqual(['Blocage 2 bras 90°', 'Front lever 1/4', 'Dips aux anneaux']);
     expect(lundi.items.every((i) => i.rest <= 120)).toBe(true);
-    expect(lundi.seq.filter((p) => p.k === 'count' && p.d === 10).length).toBe(2 * lundi.sets);
-    expect(lundi.seq.filter((p) => p.k === 'count' && p.d === 5).length).toBe(2 * lundi.sets);
+    expect(lundi.seq.filter((p) => p.k === 'count' && p.d === 10).length).toBe(3 * lundi.sets);
     expect(vendredi.mode).toBe('repeaters');
     expect(dimanche.items.every((i) => i.rest === 180)).toBe(true);
     expect(dimanche.seq.filter((p) => p.k === 'wait').length).toBe(dimanche.sets);

@@ -68,7 +68,7 @@ export function analyses(voies: Voie[]): Prescription[] {
     out.push({
       deficit: 'lockoff',
       titre: 'Déficit lock-off (dévers/toit)',
-      detail: 'Chutes en milieu de voie sur dévers/toit. Lundi : blocage 1 bras 90° + front lever 1/4, sans fingerboard avant la voie max.',
+      detail: 'Chutes en milieu de voie sur dévers/toit. Lundi : blocage 2 bras 90° + front lever 1/4, sans fingerboard avant la voie max.',
     });
   }
   // Mental récurrent → respiration / visualisation

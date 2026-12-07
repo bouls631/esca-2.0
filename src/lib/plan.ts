@@ -270,7 +270,7 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
 export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
   const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
   return timedSpec([
-    { titre: 'Blocage 1 bras 90°', reps: '5 s par côté', rest: 120, hold: { d: 5, sides: ['gauche', 'droite'] } },
+    { titre: 'Blocage 2 bras 90°', reps: '10 s, lest 0 kg puis +2,5 kg dès 10 s tenues', rest: 120, hold: { d: 10 } },
     { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120, hold: { d: 15 } },
     { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 120 },
   ], sets);
