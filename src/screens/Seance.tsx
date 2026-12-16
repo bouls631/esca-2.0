@@ -176,6 +176,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
               {go && <Btn size="lg" variant="ghost" onClick={() => go('salle')}>Roue RAPPEL</Btn>}
             </div>
           )}
+          <Btn size="lg" variant="ghost" className="w-full" onClick={() => setCheckinOpen(true)}>Régénérer la séance</Btn>
         </>
       )}
 
