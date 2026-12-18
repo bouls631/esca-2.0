@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { format } from 'date-fns';
 import { db, CHUTE_LABELS, CAUSE_LABELS, NIVEAU_LABELS, PROFIL_LABELS, NIVEAUX_ORDER, type Niveau, type Profil, type Chute, type Cause } from '../db';
 import { Btn, Chip } from '../components/ui';
 import { Aide } from '../components/Aide';
@@ -41,10 +42,13 @@ export function JournalVoie({ open, onClose, seanceId, blocId, defaultNiveau, de
   async function save() {
     // n° d'essai = nb de voies déjà loggées sur ce niveau aujourd'hui (même séance) + 1
     const prev = seanceId !== undefined ? await db.voies.where('seanceId').equals(seanceId).count() : 0;
+    const s = seanceId !== undefined ? await db.seances.get(seanceId) : undefined;
+    // Séance passée : la voie garde la date de la séance (midi), pas celle de la saisie.
+    const passee = s !== undefined && s.date !== format(new Date(), 'yyyy-MM-dd');
     const relNum = parseInt(relais, 10);
     await db.voies.add({
       seanceId,
-      date: Date.now(),
+      date: passee ? new Date(`${s.date}T12:00`).getTime() : Date.now(),
       createdAt: Date.now(),
       niveau,
       profil,
@@ -57,10 +61,7 @@ export function JournalVoie({ open, onClose, seanceId, blocId, defaultNiveau, de
       oblykId: defaultOblykId,
       note: note.trim() || undefined,
     });
-    if (blocId && seanceId !== undefined) {
-      const s = await db.seances.get(seanceId);
-      if (s) await db.seances.update(seanceId, { blocs: s.blocs.map((b) => (b.id === blocId ? { ...b, done: true } : b)) });
-    }
+    if (blocId && s) await db.seances.update(seanceId!, { blocs: s.blocs.map((b) => (b.id === blocId ? { ...b, done: true } : b)) });
     setNote('');
     onSaved?.();
     onClose();

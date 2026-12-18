@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
-import { format, subDays } from 'date-fns';
+import { format, parse, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { AppData } from '../App';
 import { AXIS_LABELS, exportAll, importAll, PROFIL_LABELS, type Axis, type Niveau } from '../db';
 import { Bar, Btn, Card, Tag } from '../components/ui';
 import { Aide } from '../components/Aide';
+import { Sheet } from '../components/Sheet';
 import { ReadinessSheet } from './ReadinessSheet';
 import { BilanSheet } from './BilanSheet';
+import Seance from './Seance';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a, readinessAssessment } from '../lib/readiness';
 import { analyses, gauges } from '../lib/analyse-causes';
@@ -18,6 +20,7 @@ const AXES: Axis[] = ['force', 'endurance', 'technique', 'mental'];
 export default function Stats({ data, now }: { data: AppData; now: Date }) {
   const [readinessOpen, setReadinessOpen] = useState(false);
   const [bilanOpen, setBilanOpen] = useState(false);
+  const [openDay, setOpenDay] = useState<Date | null>(null);
   const lastBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
   const bilan = lastBilan ? analyseBilan(lastBilan.scores) : null;
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
@@ -130,15 +133,15 @@ export default function Stats({ data, now }: { data: AppData; now: Date }) {
         </div>
         <div className="mt-2 grid grid-cols-7 gap-1">
           {days.map(({ d, isToday, voies, planned }) => (
-            <div key={d.getTime()} className={isToday ? 'rounded-lg border border-zinc-400 px-0.5 py-1.5 text-center' : 'rounded-lg border border-zinc-800 px-0.5 py-1.5 text-center'}>
+            <button key={d.getTime()} onClick={() => setOpenDay(d)} className={isToday ? 'rounded-lg border border-zinc-400 px-0.5 py-1.5 text-center' : 'rounded-lg border border-zinc-800 px-0.5 py-1.5 text-center'}>
               <p className="font-mono text-[9px] uppercase text-zinc-500">{format(d, 'EEE', { locale: fr }).slice(0, 2)}</p>
               <p className={`font-mono text-sm font-bold tabular-nums ${planned ? (voies > 0 ? 'text-emerald-400' : 'text-amber-400') : 'text-zinc-600'}`}>
                 {voies > 0 ? voies : '·'}
               </p>
-            </div>
+            </button>
           ))}
         </div>
-        <p className="mt-2 font-mono text-[10px] text-zinc-600">chiffre = voies loggées · vert = séance loggée · ambre = planifiée sans log</p>
+        <p className="mt-2 font-mono text-[10px] text-zinc-600">chiffre = voies loggées · vert = séance loggée · ambre = planifiée sans log · touche un jour pour le rouvrir</p>
       </Card>
 
       <Card>
@@ -156,14 +159,14 @@ export default function Stats({ data, now }: { data: AppData; now: Date }) {
             const vs = data.voies.filter((v) => v.seanceId === s.id);
             const tops = vs.filter((v) => v.chute === 'top').length;
             return (
-              <p key={s.id} className="font-mono text-xs text-zinc-300">
-                <span className="text-zinc-500">{format(s.date, 'EEE d MMM', { locale: fr }).slice(0, 8)}</span>{' '}
+              <button key={s.id} onClick={() => setOpenDay(parse(s.date, 'yyyy-MM-dd', now))} className="block w-full text-left font-mono text-xs text-zinc-300">
+                <span className="text-zinc-500">{format(parse(s.date, 'yyyy-MM-dd', now), 'EEE d MMM', { locale: fr }).slice(0, 8)}</span>{' '}
                 <span className="font-bold">{s.type === 'intensite' ? 'INT' : 'VOL'}</span>{' '}
                 {vs.length > 0
                   ? `— ${vs.length} voies, ${tops} tops${vs.some((v) => v.niveau === '6c' || v.niveau === '7a') ? ` (max ${maxNiveau(vs.map((v) => v.niveau))})` : ''}`
                   : '— pas de voie loggée'}
                 {data.checkins.some((c) => c.date === s.date && c.override) && <span className="text-amber-400"> · ⚠ override</span>}
-              </p>
+              </button>
             );
           })}
         </div>
@@ -235,6 +238,10 @@ export default function Stats({ data, now }: { data: AppData; now: Date }) {
           <b className="text-emerald-300">Normal</b> : raideur matinale qui disparaît en 10 min. Mieux vaut 2 semaines de repos que 6 mois d'arrêt.
         </p>
       </Card>
+
+      <Sheet open={openDay !== null} onClose={() => setOpenDay(null)} title={openDay ? format(openDay, 'EEEE d MMM', { locale: fr }) : ''}>
+        {openDay && <Seance data={data} now={openDay} />}
+      </Sheet>
 
       <ReadinessSheet open={readinessOpen} onClose={() => setReadinessOpen(false)} profile={data.profile} existing={data.readiness} />
       <BilanSheet open={bilanOpen} onClose={() => setBilanOpen(false)} bilans={data.bilans} />
