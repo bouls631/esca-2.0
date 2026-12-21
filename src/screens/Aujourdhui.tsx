@@ -6,7 +6,7 @@ import { Btn, Card, Chip, Tag, TimerCard } from '../components/ui';
 import { Aide } from '../components/Aide';
 import { SeqExoSwitcher, SeqTimerCard } from '../components/SeqTimerCard';
 import { rotationFor } from '../lib/cycles';
-import { maisonSeriesFor } from '../lib/generator';
+import { maisonSeriesFor, seriesDuJour } from '../lib/generator';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
 import { blocageDepart, blocageSpec, coachLevelVerdict, cycleInfo, ECHAUFFEMENT_DOIGTS, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Exos, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
@@ -34,7 +34,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const lest3 = fige ? fige.lestOnOff3 : data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
   const lestTrac = fige ? fige.lestTraction : data.profile.lestTraction ?? refs?.bras ?? null;
   const lestBloc = fige ? fige.lestBlocage : data.profile.lestBlocage ?? blocageDepart(lestTrac);
-  const series = fige?.series ?? maisonSeriesFor(data.seances, data.checkins);
+  const series = fige?.series ?? seriesDuJour(maisonSeriesFor(data.seances, data.checkins), planCyc);
   const fSpec = fingerSpec(cfg, planCyc, series);
   const bSpec = blocageSpec(cfg, planCyc, series);
   const j3Spec = enduranceDoigtsSpec(cfg, lest3, series);

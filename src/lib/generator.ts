@@ -227,6 +227,11 @@ function doigtsPlan(lestTraction: number | null | undefined, fSpec: ReturnType<t
   ];
 }
 
+/** Séries du jour : une de moins en semaine de décharge (S4/S8/S12), 2 minimum. */
+export function seriesDuJour(base: number, cyc: CycleInfo): number {
+  return cyc.deload ? Math.max(2, base - 1) : base;
+}
+
 /** Séries d'exos maison suivantes : 2 si la dernière séance maison a été dure (≥2 blocs « dur »), 4 si ≥2 faciles et aucun dur, sinon 3. */
 export function maisonSeriesFor(seances: Seance[], checkins: Checkin[]): number {
   const maisonIds = new Set(checkins.filter((c) => c.location === 'maison' && c.id !== undefined).map((c) => c.id));

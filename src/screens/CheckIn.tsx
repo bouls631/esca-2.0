@@ -8,7 +8,7 @@ import { Sheet } from '../components/Sheet';
 import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage, lastMardiIntense } from '../lib/surmenage';
 import { readinessAssessment, ready7a } from '../lib/readiness';
-import { generateSeance, maisonSeriesFor } from '../lib/generator';
+import { generateSeance, maisonSeriesFor, seriesDuJour } from '../lib/generator';
 import { blocageDepart, cycleInfo, levelConfig, onoff3Base } from '../lib/plan';
 import type { Intent, Location, Pain } from '../lib/types';
 
@@ -67,7 +67,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
     const overridden = verdict.state === 'bloque' && loc !== 'repos_force' && (override || forceLocation === undefined);
     const cfg = levelConfig(data.profile.level ?? 5);
     const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
-    const series = maisonSeriesFor(data.seances, data.checkins);
+    const series = seriesDuJour(maisonSeriesFor(data.seances, data.checkins), cyc);
     const lestOnOff3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, data.profile.lestDoigts ?? dernierBilan?.scores.doigtsMax ?? null);
     const lestTraction = data.profile.lestTraction ?? dernierBilan?.scores.bras ?? null;
     const plan: PlanFige = { level: cfg.level, week: cyc.week, series, lestOnOff3, lestTraction, lestBlocage: data.profile.lestBlocage ?? blocageDepart(lestTraction) };
