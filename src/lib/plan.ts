@@ -135,7 +135,7 @@ const FINGER_SERIES_REST = 180;
  * Vendredi — plan poutre 8 semaines (Rocklands) : répétitions 7 s/3 s en S1-3, récupération en S4,
  * suspensions max 10 s en S5-7, test 10 s en S8. Le cycle de 12 semaines reboucle sur ces 8.
  */
-export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
+export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo, series?: number) {
   const week = ((cyc.week - 1) % 8) + 1;
   const seq: SeqStep[] = [];
   const setup = (t: string) => seq.push({ k: 'count', d: FINGER_SETUP_S, t, tone: 'sky' });
@@ -177,7 +177,7 @@ export function fingerSpec(cfg: LevelConfig, cyc: CycleInfo) {
   }
 
   const max = week >= 5;
-  const sets = max ? 5 : week >= 3 ? 4 : 3;
+  const sets = series ?? (max ? 5 : week >= 3 ? 4 : 3);
   for (let s = 1; s <= sets; s++) {
     setup(`Mise en place — ${max ? 'suspension max' : 'série'} ${s}/${sets}`);
     if (max) {
@@ -267,8 +267,8 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
 }
 
 /** Lundi — J2 allégé : blocage et gainage, sans fingerboard avant la voie max du mardi. */
-export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
-  const sets = Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
+export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo, series?: number) {
+  const sets = series ?? Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
   return timedSpec([
     { titre: 'Blocage 2 bras 90°', reps: '10 s, lest = 1RM traction au départ', rest: 120, hold: { d: 10 } },
     { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120, hold: { d: 15 } },
@@ -277,8 +277,8 @@ export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo) {
 }
 
 /** Dimanche — J3 : endurance des doigts et volume de tirage (repos 3 min entre séries et entre exercices). */
-export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null) {
-  const sets = Math.max(2, cfg.strengthSets - 1);
+export function enduranceDoigtsSpec(cfg: LevelConfig, lestOnOff3?: number | null, series?: number) {
+  const sets = series ?? Math.max(2, cfg.strengthSets - 1);
   const leste = lestOnOff3 == null ? 'lest à renseigner' : `+${lestOnOff3} kg`;
   return timedSpec([
     { titre: 'Traction cluster', reps: '10 reps (10 → 20)', rest: FINGER_SERIES_REST },
@@ -359,10 +359,10 @@ const RENFO_ITEMS: { titre: string; reps: Record<Tier, string>; rest: number; ho
 ];
 
 /** Renforcement du samedi (hors anneaux, déjà couverts au lundi) : séries et charge selon le niveau, décharge en S4/S8/S12. */
-export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo) {
+export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo, series?: number) {
   const tier = tierOf(cfg);
   const base = cfg.d >= 2 ? 4 : cfg.d >= 0 ? 3 : 2;
-  const sets = cyc.deload ? Math.max(2, base - 1) : base;
+  const sets = series ?? (cyc.deload ? Math.max(2, base - 1) : base);
   const seq: SeqStep[] = [];
   RENFO_ITEMS.forEach((it, idx) => {
     for (let s = 1; s <= sets; s++) {
@@ -379,7 +379,7 @@ export function renfoSpec(cfg: LevelConfig, cyc: CycleInfo) {
       }
     }
   });
-  return { tier, sets, items: RENFO_ITEMS.map((it) => ({ titre: it.titre, reps: it.reps[tier] })), seq };
+  return { tier, sets, items: RENFO_ITEMS.map((it) => ({ titre: it.titre, reps: it.reps[tier], rest: it.rest })), seq };
 }
 
 export function fingerBestByHold(sessions: FingerSession[]): Record<string, number> {

@@ -6,6 +6,7 @@ import { Btn, Card, Chip, Tag, TimerCard } from '../components/ui';
 import { Aide } from '../components/Aide';
 import { SeqExoSwitcher, SeqTimerCard } from '../components/SeqTimerCard';
 import { rotationFor } from '../lib/cycles';
+import { maisonSeriesFor } from '../lib/generator';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
 import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Exos, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
@@ -24,16 +25,20 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const lastBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
   const refs = lastBilan?.scores;   // charges mesurées au bilan, sinon valeurs de référence
 
-  const cfg = levelConfig(data.profile.level ?? 5);
   const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
+  // Séance du jour figée au check-in : le chrono reprend ses paramètres, pas le profil actuel.
+  const fige = data.seances.find((s) => s.date === key)?.plan;
+  const cfg = levelConfig(fige?.level ?? data.profile.level ?? 5);
+  const planCyc = fige ? { ...cyc, week: fige.week, deload: fige.week % 4 === 0 } : cyc;
   const maxDoigts = data.profile.lestDoigts ?? lastBilan?.scores.doigtsMax ?? null;
-  const lest3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
-  const lestTrac = data.profile.lestTraction ?? refs?.bras ?? null;
-  const lestBloc = data.profile.lestBlocage ?? lestTrac;
-  const fSpec = fingerSpec(cfg, cyc);
-  const bSpec = blocageSpec(cfg, cyc);
-  const j3Spec = enduranceDoigtsSpec(cfg, lest3);
-  const rSpec = renfoSpec(cfg, cyc);
+  const lest3 = fige ? fige.lestOnOff3 : data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
+  const lestTrac = fige ? fige.lestTraction : data.profile.lestTraction ?? refs?.bras ?? null;
+  const lestBloc = fige ? fige.lestBlocage : data.profile.lestBlocage ?? lestTrac;
+  const series = fige?.series ?? maisonSeriesFor(data.seances, data.checkins);
+  const fSpec = fingerSpec(cfg, planCyc, series);
+  const bSpec = blocageSpec(cfg, planCyc, series);
+  const j3Spec = enduranceDoigtsSpec(cfg, lest3, series);
+  const rSpec = renfoSpec(cfg, planCyc, series);
   const j1Seq = j1Exos();
   const fBest = fingerBestByHold(data.finger);
   const pStats = profileSuccessStats(data.voies);

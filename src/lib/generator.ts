@@ -1,7 +1,7 @@
 import type { Bloc, CouleurBloc, Energy, Intent, Limite, Niveau, Objectif, Pratique, Profil, SessionType } from './types';
 import { COULEURS_BLOC } from './types';
 import type { Checkin, Seance } from '../db';
-import { PLAN_GRADES } from './plan';
+import { blocageSpec, cycleInfo, enduranceDoigtsSpec, fingerSpec, levelConfig, PLAN_GRADES, renfoSpec, type CycleInfo, type LevelConfig } from './plan';
 import { LIMITE_LABELS, PRESCRIPTION } from './bilan';
 
 export interface GenCtx {
@@ -21,6 +21,8 @@ export interface GenCtx {
   limite?: Limite | null; // facteur limitant du bilan initial
   lestOnOff3?: number | null; // charge actuelle du 3"/3" sur 20 mm
   lestTraction?: number | null; // lest de traction 1RM (Réglages, sinon bilan)
+  cfg?: LevelConfig; // même source que le chrono (Aujourd'hui)
+  cyc?: CycleInfo;
 }
 
 let seq = 0;
@@ -62,11 +64,14 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
   }
   if (ctx.location === 'maison') {
     const why = ctx.maisonSeries === 2 ? ' — dernière séance maison dure, on allège' : ctx.maisonSeries === 4 ? ' — dernière séance maison facile, on monte' : '';
-    const blocs = ctx.day === 1 ? blocagePlan(ctx.maisonSeries)
-      : ctx.day === 5 ? doigtsPlan(ctx.maisonSeries, ctx.lestTraction)
-        : ctx.day === 6 ? renfoPlan(ctx.maisonSeries)
-          : ctx.day === 0 ? endurancePlan(ctx.maisonSeries, ctx.lestOnOff3)
-            : maisonPlan(ctx.maisonSeries);
+    const cfg = ctx.cfg ?? levelConfig(5);
+    const cyc = ctx.cyc ?? cycleInfo(new Date());
+    const s = ctx.maisonSeries;
+    const blocs = ctx.day === 1 ? fromSpec(blocageSpec(cfg, cyc, s))
+      : ctx.day === 5 ? doigtsPlan(ctx.lestTraction, fingerSpec(cfg, cyc, s))
+        : ctx.day === 6 ? fromSpec(renfoSpec(cfg, cyc, s))
+          : ctx.day === 0 ? fromSpec(enduranceDoigtsSpec(cfg, ctx.lestOnOff3, s))
+            : maisonPlan(s);
     return { type: 'volume', note: `Séance maison — ${ctx.maisonSeries} séries${why}.`, blocs };
   }
   if (ctx.pratique === 'bloc') return blocSeance(ctx);
@@ -207,38 +212,17 @@ function maisonPlan(series: number): Bloc[] {
   ];
 }
 
-function blocagePlan(series: number): Bloc[] {
-  return [
-    bloc('Blocage 2 bras 90°', `${series} × 10 s, lest = ton 1RM traction au départ, puis +2,5 kg après 2 réussites d'affilée.`, { restMin: 2 }),
-    bloc('Front lever 1/4', `${series} × 15 s, alignement cheville-hanche-épaules. Objectif 30 s avant de passer en 1/2.`, { restMin: 2 }),
-    bloc('Dips aux anneaux', `${series} × 3 reps, léger, coudes près du corps.`, { restMin: 2 }),
-  ];
+/** Une ligne par exercice du chrono : mêmes titres, séries et repos que la séance. */
+function fromSpec(spec: { sets: number; items: { titre: string; reps: string; rest: number }[] }): Bloc[] {
+  return spec.items.map((it) => bloc(it.titre, `${spec.sets} × ${it.reps}`, { restMin: Math.round(it.rest / 60) }));
 }
 
-function doigtsPlan(series: number, lestTraction?: number | null): Bloc[] {
+function doigtsPlan(lestTraction: number | null | undefined, fSpec: ReturnType<typeof fingerSpec>): Bloc[] {
   return [
-    bloc('Poutre', `${series} séries, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
+    bloc('Poutre', `${fSpec.sets} séries · ${fSpec.badge}, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
     bloc('3 doigts tendus', '4 × 5 s à 0 kg de lest, à ajuster selon ta sensation.', { restMin: 3 }),
     bloc('Traction lestée 1RM', `5 essais à ${lestTraction == null ? 'lest à renseigner dans Réglages' : `+${lestTraction} kg`}, vitesse maximale et 1 s de verrouillage.`, { restMin: 3 }),
     bloc('5"On/5"Off 20 mm', '2 séries, 5 → 8 reps, arrêt à 6 min.', { restMin: 3 }),
-  ];
-}
-
-function renfoPlan(series: number): Bloc[] {
-  return [
-    bloc('Fentes bulgares', `${series} × 10 par jambe.`, { restMin: 2 }),
-    bloc('Pompes', `${series} × 12, poignets neutres.`, { restMin: 2 }),
-    bloc('Gainage latéral', `${series} × 30 s par côté.`, { restMin: 2 }),
-    bloc('Y-T-W épaules', `${series} × 8 de chaque lettre, lent.`, { restMin: 2 }),
-  ];
-}
-
-function endurancePlan(series: number, lestKg?: number | null): Bloc[] {
-  const leste = lestKg == null ? 'leste à renseigner dans Réglages' : `+${lestKg} kg de lest (90 % de ta charge max 5 s sur 20 mm)`;
-  return [
-    bloc('Traction cluster', `${series} × 10 reps (10 → 20), 3 min de repos entre séries.`, { restMin: 3 }),
-    bloc('7"On/3"Off 20 mm', `${series} × 3 reps (3 → 6), arrêt à 24 reps puis +5 kg.`, { restMin: 3 }),
-    bloc('3"On/3"Off (20 mm)', `${series} × 7 reps, ${leste}.`, { restMin: 3 }),
   ];
 }
 

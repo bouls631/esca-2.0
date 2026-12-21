@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
-import { db, ENERGY_LABELS, FEEL_LABELS, INTENT_LABELS, LOCATION_LABELS, PAIN_LABELS, PRATIQUE_LABELS, SESSION_LABELS, type Checkin, type Energy, type Pratique, type SessionType } from '../db';
+import { db, ENERGY_LABELS, FEEL_LABELS, INTENT_LABELS, LOCATION_LABELS, PAIN_LABELS, PRATIQUE_LABELS, SESSION_LABELS, type Checkin, type Energy, type PlanFige, type Pratique, type SessionType } from '../db';
 import type { AppData } from '../App';
 import { Btn, Card, Chip } from '../components/ui';
 import { Aide } from '../components/Aide';
@@ -9,7 +9,7 @@ import { rotationFor } from '../lib/cycles';
 import { evaluateSurmenage, lastMardiIntense } from '../lib/surmenage';
 import { readinessAssessment, ready7a } from '../lib/readiness';
 import { generateSeance, maisonSeriesFor } from '../lib/generator';
-import { onoff3Base } from '../lib/plan';
+import { cycleInfo, levelConfig, onoff3Base } from '../lib/plan';
 import type { Intent, Location, Pain } from '../lib/types';
 
 const PAINS: Pain[] = ['doigts', 'avant_bras', 'epaules', 'dos', 'aucune'];
@@ -65,19 +65,27 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
     const dernierBilan = [...data.bilans].sort((a, b) => b.createdAt - a.createdAt)[0];
     // "J'assume le risque" est noté : l'app garde la trace de la décision.
     const overridden = verdict.state === 'bloque' && loc !== 'repos_force' && (override || forceLocation === undefined);
+    const cfg = levelConfig(data.profile.level ?? 5);
+    const cyc = cycleInfo(now, data.profile.cycleStart, data.profile.weekOffset);
+    const series = maisonSeriesFor(data.seances, data.checkins);
+    const lestOnOff3 = data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, data.profile.lestDoigts ?? dernierBilan?.scores.doigtsMax ?? null);
+    const lestTraction = data.profile.lestTraction ?? dernierBilan?.scores.bras ?? null;
+    const plan: PlanFige = { level: cfg.level, week: cyc.week, series, lestOnOff3, lestTraction, lestBlocage: data.profile.lestBlocage ?? lestTraction };
     const gen = generateSeance({
       type, location: loc, energy, intent,
       readinessDrop: ra.drop,
       mardiIntense: type === 'volume' && lastMardiIntense(data, now),
       focus, gate7a: gate,
-      maisonSeries: maisonSeriesFor(data.seances, data.checkins),
+      maisonSeries: series,
       objectif: data.profile.objectif ?? '6c',
       pratique,
       objectifBloc: data.profile.objectifBloc ?? 'rouge',
       day,
       limite: dernierBilan?.limite ?? null,
-      lestOnOff3: data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, data.profile.lestDoigts ?? dernierBilan?.scores.doigtsMax ?? null),
-      lestTraction: data.profile.lestTraction ?? dernierBilan?.scores.bras ?? null,
+      lestOnOff3,
+      lestTraction,
+      cfg,
+      cyc,
     });
     const ck: Checkin = {
       date: key,
@@ -96,7 +104,7 @@ export function CheckInSheet({ open, onClose, data, now, onDone }: {
       const ckId = await db.checkins.put({ ...ck, id: existingCk?.id });
       const existingS = await db.seances.where('date').equals(key).first();
       await db.seances.put({
-        date: key, type: gen.type, note: gen.note, blocs: gen.blocs, checkinId: ckId,
+        date: key, type: gen.type, note: gen.note, blocs: gen.blocs, checkinId: ckId, plan,
         createdAt: existingS?.createdAt ?? now.getTime(), id: existingS?.id,
       });
     });

@@ -39,6 +39,16 @@ export interface Checkin {
   createdAt: number;
 }
 
+/** Paramètres figés au check-in : le chrono du jour se recalcule à partir de ceux-ci, pas du profil courant. */
+export interface PlanFige {
+  level: number;
+  week: number;
+  series: number;
+  lestOnOff3: number | null;
+  lestTraction: number | null;
+  lestBlocage: number | null;
+}
+
 export interface Seance {
   id?: number;
   date: string;
@@ -46,6 +56,7 @@ export interface Seance {
   checkinId?: number;
   note?: string;
   blocs: Bloc[];
+  plan?: PlanFige; // absent sur les séances antérieures : le chrono retombe sur le profil
   createdAt: number;
 }
 
