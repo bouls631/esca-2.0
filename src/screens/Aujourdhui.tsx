@@ -9,7 +9,7 @@ import { rotationFor } from '../lib/cycles';
 import { maisonSeriesFor } from '../lib/generator';
 import { evaluateSurmenage } from '../lib/surmenage';
 import { ready7a } from '../lib/readiness';
-import { blocageSpec, coachLevelVerdict, cycleInfo, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Exos, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
+import { blocageDepart, blocageSpec, coachLevelVerdict, cycleInfo, ECHAUFFEMENT_DOIGTS, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, HOLD_LABELS, j1Exos, levelConfig, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec } from '../lib/plan';
 import { ReadinessSheet } from './ReadinessSheet';
 
 export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date; go: (t: Tab) => void }) {
@@ -33,7 +33,7 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
   const maxDoigts = data.profile.lestDoigts ?? lastBilan?.scores.doigtsMax ?? null;
   const lest3 = fige ? fige.lestOnOff3 : data.profile.lestOnOff3 ?? onoff3Base(data.profile.pdc, maxDoigts);
   const lestTrac = fige ? fige.lestTraction : data.profile.lestTraction ?? refs?.bras ?? null;
-  const lestBloc = fige ? fige.lestBlocage : data.profile.lestBlocage ?? lestTrac;
+  const lestBloc = fige ? fige.lestBlocage : data.profile.lestBlocage ?? blocageDepart(lestTrac);
   const series = fige?.series ?? maisonSeriesFor(data.seances, data.checkins);
   const fSpec = fingerSpec(cfg, planCyc, series);
   const bSpec = blocageSpec(cfg, planCyc, series);
@@ -192,6 +192,8 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
       {dayN === 5 && (
         <>
           <SeqExoSwitcher exos={[
+            { titre: 'Échauffement', badge: '10 à 15 min', seq: [{ k: 'count', d: 600, t: 'Échauffement 10 min', tone: 'sky' }], children: <p className="mt-2 font-mono text-xs text-zinc-300">{ECHAUFFEMENT_DOIGTS}</p> },
+            { ...j1Seq[1], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à <b className="text-emerald-400">{lestTrac == null ? 'lest à renseigner dans Réglages' : `+${lestTrac} kg`}</b> (ton 1RM traction), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p> },
             {
               titre: 'Force de doigts (poutre)',
               badge: fSpec.hold,
@@ -226,7 +228,6 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
               ),
             },
             { ...j1Seq[0], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">3 doigts tendus</span> : 4 × 5 s, 0 kg de lest, à ajuster selon ta sensation.</p> },
-            { ...j1Seq[1], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">Traction lestée 1RM</span> : 5 essais à <b className="text-emerald-400">{lestTrac == null ? 'lest à renseigner dans Réglages' : `+${lestTrac} kg`}</b> (ton 1RM traction), 2 à 5 min de repos, vitesse max et 1 s de verrouillage.</p> },
             { ...j1Seq[2], children: <p className="mt-2 font-mono text-xs text-zinc-300">• <span className="font-bold text-emerald-300">5"On/5"Off 20 mm</span> : 2 séries, 5 → 8 reps, arrêt à 6 min.</p> },
           ]} />
         </>
@@ -265,7 +266,9 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
             Dimanche soir : 5 min pour calibrer la semaine (deadhang poutre + tractions + ressenti).
           </p>
           <Aide text="Dimanche soir, 5 min : deadhang sur ta prise de référence + tractions + ressenti. Sert à détecter une baisse >20% et à alléger la semaine suivante." />
-          <Btn size="lg" className="mt-3" onClick={() => setReadinessOpen(true)}>Faire le test</Btn>
+          {cyc.week % 2 === 1
+            ? <Btn size="lg" className="mt-3" onClick={() => setReadinessOpen(true)}>Faire le test</Btn>
+            : <p className="mt-3 font-mono text-xs text-zinc-500">Pas de deadhang cette semaine (une semaine sur deux, semaines impaires).</p>}
         </Card>
       )}
 
@@ -273,8 +276,9 @@ export default function Aujourdhui({ data, now, go }: { data: AppData; now: Date
         <SeqTimerCard
           title="Chrono · Endurance des doigts (dimanche — J3)"
           badge={`${j3Spec.sets} séries`}
-          seq={j3Spec.seq}
+          seq={[{ k: 'count', d: 600, t: 'Échauffement 10 min', tone: 'sky' }, ...j3Spec.seq]}
         >
+          <p className="mt-2 font-mono text-xs text-zinc-300">{ECHAUFFEMENT_DOIGTS}</p>
           <div className="mt-2 space-y-1">
             {j3Spec.items.map((it) => (
               <p key={it.titre} className="font-mono text-xs text-zinc-400">

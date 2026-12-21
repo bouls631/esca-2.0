@@ -1,7 +1,7 @@
 import type { Bloc, CouleurBloc, Energy, Intent, Limite, Niveau, Objectif, Pratique, Profil, SessionType } from './types';
 import { COULEURS_BLOC } from './types';
 import type { Checkin, Seance } from '../db';
-import { blocageSpec, cycleInfo, enduranceDoigtsSpec, fingerSpec, levelConfig, PLAN_GRADES, renfoSpec, type CycleInfo, type LevelConfig } from './plan';
+import { blocageSpec, cycleInfo, ECHAUFFEMENT_DOIGTS, enduranceDoigtsSpec, fingerSpec, levelConfig, PLAN_GRADES, renfoSpec, type CycleInfo, type LevelConfig } from './plan';
 import { LIMITE_LABELS, PRESCRIPTION } from './bilan';
 
 export interface GenCtx {
@@ -70,7 +70,7 @@ function generateSeanceBase(ctx: GenCtx): { type: SessionType; note?: string; bl
     const blocs = ctx.day === 1 ? fromSpec(blocageSpec(cfg, cyc, s))
       : ctx.day === 5 ? doigtsPlan(ctx.lestTraction, fingerSpec(cfg, cyc, s))
         : ctx.day === 6 ? fromSpec(renfoSpec(cfg, cyc, s))
-          : ctx.day === 0 ? fromSpec(enduranceDoigtsSpec(cfg, ctx.lestOnOff3, s))
+          : ctx.day === 0 ? [bloc('Échauffement', ECHAUFFEMENT_DOIGTS, { restMin: 0 }), ...fromSpec(enduranceDoigtsSpec(cfg, ctx.lestOnOff3, s))]
             : maisonPlan(s);
     return { type: 'volume', note: `Séance maison — ${ctx.maisonSeries} séries${why}.`, blocs };
   }
@@ -219,9 +219,10 @@ function fromSpec(spec: { sets: number; items: { titre: string; reps: string; re
 
 function doigtsPlan(lestTraction: number | null | undefined, fSpec: ReturnType<typeof fingerSpec>): Bloc[] {
   return [
+    bloc('Échauffement', ECHAUFFEMENT_DOIGTS, { restMin: 0 }),
+    bloc('Traction lestée 1RM', `5 essais à ${lestTraction == null ? 'lest à renseigner dans Réglages' : `+${lestTraction} kg`}, vitesse maximale et 1 s de verrouillage.`, { restMin: 3 }),
     bloc('Poutre', `${fSpec.sets} séries · ${fSpec.badge}, prise et lest notés dans le chrono du vendredi.`, { restMin: 3 }),
     bloc('3 doigts tendus', '4 × 5 s à 0 kg de lest, à ajuster selon ta sensation.', { restMin: 3 }),
-    bloc('Traction lestée 1RM', `5 essais à ${lestTraction == null ? 'lest à renseigner dans Réglages' : `+${lestTraction} kg`}, vitesse maximale et 1 s de verrouillage.`, { restMin: 3 }),
     bloc('5"On/5"Off 20 mm', '2 séries, 5 → 8 reps, arrêt à 6 min.', { restMin: 3 }),
   ];
 }

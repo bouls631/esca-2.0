@@ -266,11 +266,18 @@ function timedSpec(items: { titre: string; reps: string; rest: number; onOff?: {
   return { sets, items, seq };
 }
 
+/** Lest de départ du blocage : 85 % de la traction 1RM, arrondi à 0,5 kg. */
+export const blocageDepart = (lestTraction: number | null | undefined) =>
+  lestTraction == null ? null : Math.round(lestTraction * 0.85 * 2) / 2;
+
+/** Échauffement commun aux jours de doigts (vendredi, dimanche). */
+export const ECHAUFFEMENT_DOIGTS = 'Échauffement 10 à 15 min : grimpe facile sur poutre (prise 40 mm), 2 tractions légères, 2 suspensions de 5 s sans charge.';
+
 /** Lundi — J2 allégé : blocage et gainage, sans fingerboard avant la voie max du mardi. */
 export function blocageSpec(cfg: LevelConfig, cyc: CycleInfo, series?: number) {
   const sets = series ?? Math.max(2, cfg.strengthSets - (cyc.deload ? 1 : 0));
   return timedSpec([
-    { titre: 'Blocage 2 bras 90°', reps: '10 s, lest = 1RM traction au départ', rest: 120, hold: { d: 10 } },
+    { titre: 'Blocage 2 bras 90°', reps: '10 s, lest au départ = 85 % du 1RM traction', rest: 120, hold: { d: 10 } },
     { titre: 'Front lever 1/4', reps: '15 s (objectif 30 s)', rest: 120, hold: { d: 15 } },
     { titre: 'Dips aux anneaux', reps: '3 reps, léger', rest: 120 },
   ], sets);
