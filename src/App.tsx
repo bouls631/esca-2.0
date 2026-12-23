@@ -8,6 +8,7 @@ import Aujourdhui from './screens/Aujourdhui';
 import SeanceScreen from './screens/Seance';
 import Salle from './screens/Salle';
 import Stats from './screens/Stats';
+import Carnet from './screens/Carnet';
 import Reglages from './screens/Reglages';
 
 export interface AppData {
@@ -20,13 +21,14 @@ export interface AppData {
   profile: Profile;
 }
 
-export type Tab = 'today' | 'seance' | 'salle' | 'stats' | 'reglages';
+export type Tab = 'today' | 'seance' | 'salle' | 'stats' | 'carnet' | 'reglages';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'today', label: "Aujourd'hui" },
   { id: 'seance', label: 'Séance' },
   { id: 'salle', label: 'Salle' },
   { id: 'stats', label: 'Stats' },
+  { id: 'carnet', label: 'Carnet' },
   { id: 'reglages', label: 'Réglages' },
 ];
 
@@ -69,6 +71,7 @@ export default function App() {
         {tab === 'seance' && <SeanceScreen data={data} now={now} go={setTab} />}
         {tab === 'salle' && <Salle data={data} now={now} />}
         {tab === 'stats' && <Stats data={data} now={now} />}
+        {tab === 'carnet' && <Carnet data={data} now={now} />}
         {tab === 'reglages' && <Reglages data={data} />}
       </main>
       <FloatingTimer />

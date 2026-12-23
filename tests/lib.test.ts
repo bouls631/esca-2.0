@@ -7,6 +7,7 @@ import { analyses, gauges, microWorkout } from '../src/lib/analyse-causes';
 import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades } from '../src/lib/routes';
 import { blocageSpec, coachLevelVerdict, cotationDuRatio, cycleInfo, enduranceCycles, enduranceDoigtsSpec, fingerBestByHold, fingerSpec, homeSpec, j1Exos, levelConfig, mobiliteSpec, onoff3Base, onoff3Next, profileSuccessStats, renfoSpec, ratioLest } from '../src/lib/plan';
 import { analyseBilan, bilanScoresNormalises, PRESCRIPTION, type BilanScores } from '../src/lib/bilan';
+import { carnetParJour, periode, resume } from '../src/lib/carnet';
 import type { Checkin, ReadinessTest, Seance, Voie } from '../src/db';
 
 const MIN = 60_000;
@@ -426,5 +427,23 @@ describe('intégration Oblyk RAPPEL & cycle 12 semaines (Escalade Pro)', () => {
     expect(profileSuccessStats(vs).weak?.profil).toBe('devers');
     const fiveTops = [0, 1, 2, 3, 4].map((d) => voie(-d * 24 * HOUR, '6c', 'top'));
     expect(coachLevelVerdict(fiveTops, '6c', now).delta).toBe(1);
+  });
+});
+
+describe('carnet', () => {
+  it('regroupe par jour et résume une période', () => {
+    const t = new Date(2026, 4, 12, 18).getTime();
+    const seance = { id: 1, date: '2026-05-12', type: 'intensite', createdAt: t, blocs: [
+      { id: 'a', titre: 'Renfo', detail: '', done: true },
+      { id: 'b', titre: 'Voie', detail: '', niveau: '6c', done: true },
+      { id: 'c', titre: 'Pas fait', detail: '' },
+    ] } as Seance;
+    const voie6c = { id: 1, seanceId: 1, date: t, niveau: '6c', profil: 'dalle', chute: 'top', essai: 1, createdAt: t } as Voie;
+    const data = { seances: [seance], voies: [voie6c], finger: [], readiness: [] };
+    const jours = carnetParJour(data);
+    expect(jours.map((j) => j.date)).toEqual(['2026-05-12']);
+    const r = resume(jours);
+    expect(r).toMatchObject({ seances: 1, exercices: 1, voies: 1, tops: 1, niveauMax: '6c' });
+    expect(resume(periode(jours, '2026-06-01', '2026-06-30')).seances).toBe(0);
   });
 });
