@@ -175,7 +175,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
 
           {seance.blocs.some((b) => b.niveau !== undefined) && (
             <div className="grid grid-cols-2 gap-2">
-              <Btn size="lg" variant="ghost" onClick={() => setJournal({ seanceId: seance.id, profil: focus ?? 'dalle' })}>+ Noter une voie</Btn>
+              <Btn size="lg" variant="ghost" onClick={() => setTopoBloc({ id: '', titre: 'Voie en plus', detail: '', done: false, skipped: false })}>+ Noter une voie</Btn>
               {go && <Btn size="lg" variant="ghost" onClick={() => go('salle')}>Roue RAPPEL</Btn>}
             </div>
           )}
@@ -198,7 +198,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
             setTopoBloc(null);
             setJournal({
               seanceId: seance?.id,
-              blocId: topoBloc.id,
+              blocId: topoBloc.id || undefined,
               niveau: cotationToNiveau(r.cotation),
               profil: relaisToProfil(r.relais),
               relais: r.relais ?? undefined,
@@ -231,9 +231,9 @@ const SECTEURS = Array.from(new Set(RAPPEL_ROUTES.map((r) => r.secteur).filter((
 /** Choix d'une voie dans le topo RAPPEL, filtrable par cotation et secteur (pré-réglé sur le bloc). */
 function TopoSheet({ bloc, onClose, onPick }: { bloc: Bloc; onClose: () => void; onPick: (r: OblykRoute) => void }) {
   const cible = GRADES.findIndex((g) => cotationToNiveau(g.cotation) === bloc.niveau);
-  const start = GRADES[Math.max(0, cible)]?.val ?? GRADES[0].val;
-  const [minVal, setMinVal] = useState<number>(GRADES[Math.max(0, cible - 1)]?.val ?? start);
-  const [maxVal, setMaxVal] = useState<number>(GRADES[Math.min(GRADES.length - 1, cible + 1)]?.val ?? start);
+  const hasTarget = cible >= 0;
+  const [minVal, setMinVal] = useState<number>(hasTarget ? GRADES[Math.max(0, cible - 1)].val : GRADES[0].val);
+  const [maxVal, setMaxVal] = useState<number>(hasTarget ? GRADES[Math.min(GRADES.length - 1, cible + 1)].val : GRADES[GRADES.length - 1].val);
   const [secteur, setSecteur] = useState<string>('');
   const pool = filterRoutes(minVal, maxVal, secteur || undefined);
 
