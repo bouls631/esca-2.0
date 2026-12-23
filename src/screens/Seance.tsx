@@ -10,7 +10,8 @@ import { evaluateSurmenage } from '../lib/surmenage';
 import { rotationFor } from '../lib/cycles';
 import { useSwipe } from '../lib/useSwipe';
 import { timer } from '../lib/timer';
-import { cotationToNiveau, relaisToProfil, suggestRoutesFor, type OblykRoute } from '../lib/routes';
+import { cotationToNiveau, filterRoutes, RAPPEL_ROUTES, relaisToProfil, suggestRoutesFor, uniqueGrades, type OblykRoute } from '../lib/routes';
+import { Sheet } from '../components/Sheet';
 
 interface JournalTarget {
   seanceId?: number;
@@ -46,6 +47,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
 
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [journal, setJournal] = useState<JournalTarget | null>(null);
+  const [topoBloc, setTopoBloc] = useState<Bloc | null>(null);
 
   const voiesToday = seance?.id !== undefined ? data.voies.filter((v) => v.seanceId === seance.id) : [];
   const hardBlocked = seance !== undefined && verdict.state === 'bloque' && !(ck?.override ?? false);
@@ -147,6 +149,7 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
                     onModifie={() => setJournal({ seanceId: seance.id, profil: focus ?? 'dalle' })}
                     onRessenti={grimpable ? undefined : (r) => void setRessenti(b.id, r)}
                     canLog={grimpable}
+                    onTopo={grimpable ? () => setTopoBloc(b) : undefined}
                   />
                 );
               })}
@@ -187,6 +190,25 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
         now={now}
         onDone={() => setCheckinOpen(false)}
       />
+      {topoBloc && (
+        <TopoSheet
+          bloc={topoBloc}
+          onClose={() => setTopoBloc(null)}
+          onPick={(r) => {
+            setTopoBloc(null);
+            setJournal({
+              seanceId: seance?.id,
+              blocId: topoBloc.id,
+              niveau: cotationToNiveau(r.cotation),
+              profil: relaisToProfil(r.relais),
+              relais: r.relais ?? undefined,
+              secteur: r.secteur ?? undefined,
+              couleur: r.couleur ?? undefined,
+              oblykId: r.id,
+            });
+          }}
+        />
+      )}
       <JournalVoie
         open={journal !== null}
         onClose={() => setJournal(null)}
@@ -203,8 +225,61 @@ export default function Seance({ data, now, go }: { data: AppData; now: Date; go
   );
 }
 
+const GRADES = uniqueGrades(RAPPEL_ROUTES);
+const SECTEURS = Array.from(new Set(RAPPEL_ROUTES.map((r) => r.secteur).filter((s): s is string => Boolean(s))));
+
+/** Choix d'une voie dans le topo RAPPEL, filtrable par cotation et secteur (pré-réglé sur le bloc). */
+function TopoSheet({ bloc, onClose, onPick }: { bloc: Bloc; onClose: () => void; onPick: (r: OblykRoute) => void }) {
+  const cible = GRADES.findIndex((g) => cotationToNiveau(g.cotation) === bloc.niveau);
+  const start = GRADES[Math.max(0, cible)]?.val ?? GRADES[0].val;
+  const [minVal, setMinVal] = useState<number>(GRADES[Math.max(0, cible - 1)]?.val ?? start);
+  const [maxVal, setMaxVal] = useState<number>(GRADES[Math.min(GRADES.length - 1, cible + 1)]?.val ?? start);
+  const [secteur, setSecteur] = useState<string>('');
+  const pool = filterRoutes(minVal, maxVal, secteur || undefined);
+
+  return (
+    <Sheet open onClose={onClose} title={`Topo · ${bloc.titre}`}>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="font-mono text-xs text-zinc-400">
+          Cotation min
+          <select value={minVal} onChange={(e) => setMinVal(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm font-bold text-zinc-100">
+            {GRADES.map((g) => <option key={g.val} value={g.val}>{g.cotation}</option>)}
+          </select>
+        </label>
+        <label className="font-mono text-xs text-zinc-400">
+          Cotation max
+          <select value={maxVal} onChange={(e) => setMaxVal(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm font-bold text-zinc-100">
+            {GRADES.map((g) => <option key={g.val} value={g.val}>{g.cotation}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <Chip selected={secteur === ''} onClick={() => setSecteur('')} className="px-2.5 py-1 text-xs">Tous secteurs</Chip>
+        {SECTEURS.map((s) => (
+          <Chip key={s} selected={secteur === s} onClick={() => setSecteur(s)} className="px-2.5 py-1 text-xs">{s}</Chip>
+        ))}
+      </div>
+      <div className="mt-3 max-h-96 space-y-1.5 overflow-y-auto pr-1">
+        {pool.length === 0 && <p className="font-mono text-xs text-zinc-500">Aucune voie dans cette plage — élargis min/max.</p>}
+        {pool.map((r) => (
+          <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-white/30" style={{ background: r.couleur ?? '#999' }} />
+              <span className="w-8 font-mono text-xs font-black text-emerald-400">{r.cotation}</span>
+              <p className="truncate font-mono text-xs font-bold text-zinc-200">
+                Relais {r.relais ?? '—'} · <span className="font-normal text-zinc-400">{r.secteur}</span>
+              </p>
+            </div>
+            <Chip className="px-2.5 py-1 text-xs" onClick={() => onPick(r)}>Noter</Chip>
+          </div>
+        ))}
+      </div>
+    </Sheet>
+  );
+}
+
 /** Carte de bloc : swipe droite = Fait, gauche = Reporté (boutons en secours). */
-function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, onRessenti, canLog }: {
+function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, onRessenti, canLog, onTopo }: {
   bloc: Bloc;
   suggested: OblykRoute[];
   onPickRoute: (r: OblykRoute) => void;
@@ -213,6 +288,7 @@ function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, on
   onModifie: () => void;
   onRessenti?: (r: Ressenti) => void;
   canLog: boolean;
+  onTopo?: () => void;
 }) {
   const swipe = useSwipe({ onRight: onFait, onLeft: onRepor });
   const t = useTimer();
@@ -258,6 +334,7 @@ function BlocCard({ bloc, suggested, onPickRoute, onFait, onRepor, onModifie, on
         ))}
         <Chip selected={bloc.skipped} onClick={onRepor}>{bloc.skipped ? 'Réactivé' : 'Reporté'}</Chip>
         {canLog && <Chip onClick={onModifie}>Noter</Chip>}
+        {onTopo && <Chip onClick={onTopo}>Choisir dans le topo</Chip>}
       </div>
     </Card>
   );
