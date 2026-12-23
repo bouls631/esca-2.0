@@ -101,7 +101,7 @@ describe('détection de surmenage (14 j glissants)', () => {
     expect(v.alerts.some((a) => a.id === 'pains3')).toBe(false);
   });
 
-  it('récupération entre voies +8 min la semaine dernière → bloque', () => {
+  it('écarts entre voies loggées ne bloquent jamais la séance', () => {
     const s1 = seance('intensite', now.getTime() - 14 * 24 * HOUR);
     const s2 = seance('intensite', now.getTime() - 7 * 24 * HOUR);
     const v14 = [
@@ -109,12 +109,11 @@ describe('détection de surmenage (14 j glissants)', () => {
       voie(10 * MIN, '6b', 'top', undefined, s1.id),
       voie(20 * MIN, '6b', 'top', undefined, s1.id),
       voie(-40 * MIN, '6b', 'top', undefined, s2.id),
-      voie(-22 * MIN, '6b', 'fin', 'souffle', s2.id), // 18 min d'écart
+      voie(-22 * MIN, '6b', 'fin', 'souffle', s2.id),
       voie(-4 * MIN, '6b', 'top', undefined, s2.id),
     ];
     const v = evaluateSurmenage(U([checkin()], [s1, s2], v14), now);
-    expect(v.alerts.some((a) => a.id === 'restDelta')).toBe(true);
-    expect(v.state).toBe('bloque');
+    expect(v.state).toBe('ok');
   });
 
   it('énergie épuisée + séance < 48h → repos actif', () => {

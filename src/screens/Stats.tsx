@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { format, parse, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { AppData } from '../App';
-import { AXIS_LABELS, exportAll, importAll, PROFIL_LABELS, type Axis, type Niveau } from '../db';
+import { AXIS_LABELS, exportAll, importAll, NIVEAU_LABELS, PROFIL_LABELS, type Axis, type Niveau } from '../db';
 import { Bar, Btn, Card, Tag } from '../components/ui';
 import { Aide } from '../components/Aide';
 import { Sheet } from '../components/Sheet';
@@ -16,6 +16,7 @@ import { analyseBilan, LIMITE_LABELS } from '../lib/bilan';
 import { cycleInfo, fingerBestByHold, HOLD_LABELS, profileSuccessStats } from '../lib/plan';
 
 const AXES: Axis[] = ['force', 'endurance', 'technique', 'mental'];
+const NIVEAUX: Niveau[] = ['5+', '6a', '6b', '6b+', '6c', '7a'];
 
 export default function Stats({ data, now }: { data: AppData; now: Date }) {
   const [readinessOpen, setReadinessOpen] = useState(false);
@@ -167,6 +168,23 @@ export default function Stats({ data, now }: { data: AppData; now: Date }) {
                   : '— pas de voie loggée'}
                 {data.checkins.some((c) => c.date === s.date && c.override) && <span className="text-amber-400"> · ⚠ override</span>}
               </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card>
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-zinc-500">Par niveau</p>
+        <div className="mt-2 space-y-1">
+          {NIVEAUX.map((n) => {
+            const vs = data.voies.filter((v) => v.niveau === n);
+            const tops = vs.filter((v) => v.chute === 'top').length;
+            return (
+              <p key={n} className="font-mono text-xs text-zinc-300">
+                <span className="inline-block w-10 font-bold">{NIVEAU_LABELS[n]}</span>
+                {vs.length} voie{vs.length > 1 ? 's' : ''} · <b className="text-emerald-400">{tops} top{tops > 1 ? 's' : ''}</b>
+                {vs.length > 0 && <span className="text-zinc-500"> · {Math.round((tops / vs.length) * 100)}%</span>}
+              </p>
             );
           })}
         </div>

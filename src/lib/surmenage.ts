@@ -3,7 +3,7 @@ import type { Checkin, ReadinessTest, Seance, Voie } from '../db';
 // Détection de surmenage — 14 jours glissants. Pure, testée dans tests/lib.test.ts.
 // shortcut: la règle "douleurs" compte les check-ins (2/sémaine) et les tests readiness ; un jour sans relevé ne compte pas.
 
-export type AlertId = 'pains3' | 'restDelta' | 'epuise48';
+export type AlertId = 'pains3' | 'epuise48';
 export interface Alert {
   id: AlertId;
   sev: 'rouge' | 'orange';
@@ -40,18 +40,7 @@ export function evaluateSurmenage(u: UserData, now: Date): Verdict {
     });
   }
 
-  // 2) Temps de récupération entre voies : +5 min par semaine → fatigue cumulée
-  const last = restIntervalDelta(u);
-  if (last !== null && last >= 5) {
-    alerts.push({
-      id: 'restDelta',
-      sev: 'rouge',
-      title: 'Fatigue cumulée détectée',
-      message: 'Temps de récupération entre voies en hausse de +5 min. Repos forcé recommandé.',
-    });
-  }
-
-  // 3) Énergie épuisée + dernière séance < 48h → repos actif imposé (mobilité 20 min)
+  // 2) Énergie épuisée + dernière séance < 48h → repos actif imposé (mobilité 20 min)
   const in14d = (ts: number) => now.getTime() - ts <= 14 * 24 * 3600 * 1000;
   const latestCheckin = [...u.checkins].sort((a, b) => b.createdAt - a.createdAt)
     .find((c) => in14d(c.createdAt));
@@ -66,7 +55,7 @@ export function evaluateSurmenage(u: UserData, now: Date): Verdict {
   }
 
   const has = (id: AlertId) => alerts.some((a) => a.id === id);
-  const state: VerdictState = has('pains3') || has('restDelta') ? 'bloque'
+  const state: VerdictState = has('pains3') ? 'bloque'
     : has('epuise48') ? 'repos_actif'
     : 'ok';
   return { state, alerts };
@@ -83,27 +72,6 @@ function maxActivityTs(u: UserData, now: Date): number {
     if (v.date <= now.getTime() && v.date >= window) max = Math.max(max, v.date);
   }
   return max;
-}
-
-// Évaluées par intervalles entre log de voies. Retourne la hausse (min) de la médiane entre les 2 dernières séances intensité, null si incomparable.
-function restIntervalDelta(u: UserData): number | null {
-  const medians: { date: number; median: number }[] = [];
-  for (const s of u.seances.filter((s) => s.type === 'intensite').sort((a, b) => b.createdAt - a.createdAt)) {
-    const voies = u.voies.filter((v) => v.seanceId === s.id).sort((a, b) => a.date - b.date);
-    if (voies.length < 3) continue; // il faut ≥2 intervalles pour une médiane utile
-    const deltas: number[] = [];
-    for (let i = 1; i < voies.length; i++) deltas.push((voies[i].date - voies[i - 1].date) / 60000);
-    medians.push({ date: s.createdAt, median: median(deltas) });
-    if (medians.length === 2) break; // les 2 dernières séances intensité
-  }
-  if (medians.length < 2) return null;
-  return medians[0].median - medians[1].median;
-}
-
-function median(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
 function isTuesday(ts: number): boolean {

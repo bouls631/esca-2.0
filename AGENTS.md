@@ -41,7 +41,7 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 ## Règles métier (ne pas bifurquer sans demande)
 
 - Calendrier fixe : mardi = intensité, jeudi = volume. Hors calendrier, le check-in force le type.
-- Surmenage (14 j glissants) : douleurs sur les 3 derniers relevés (check-in ou test readiness) avec douleur → bloqué (`pains3`) ; un relevé sans douleur coupe la série ; récupération entre voies en hausse (`restDelta`) → bloqué ; énergie 1 et séance < 48 h → repos actif (`epuise48`). Source : `surmenage.ts`.
+- Surmenage (14 j glissants) : douleurs sur les 3 derniers relevés (check-in ou test readiness) avec douleur → bloqué (`pains3`) ; un relevé sans douleur coupe la série ; énergie 1 et séance < 48 h → repos actif (`epuise48`). Source : `surmenage.ts`.
 - « J'assume le risque » est toujours possible, mais le check-in garde `override: true` et Stats l'affiche avec ⚠.
 - Readiness : baisse > 20 % vs moyenne des 4 tests précédents → intensité −20 %.
 - Bilan initial (table `bilans`, db v3) : 8 scores → facteur limitant = axe le plus faible, départagé doigts > technique > endurance > bras > mobilité > récup (`bilan.ts`). Stocké à l'enregistrement, injecté dans `GenCtx.limite` par `CheckIn.tsx` ; le générateur ajoute alors un bloc « Priorité … » **uniquement en club**, sauf si le facteur est « doigts » (jamais en séance de grimpe : les doigts se font vendredi et dimanche). Sans bilan (`limite: null`), le plan est identique — ne pas casser les tests qui vérifient les blocs exacts. Le bilan est rejouable à chaque décharge.
@@ -50,7 +50,6 @@ Coach Voie : PWA française (React 19 + Vite 7 + TypeScript strict + Dexie), coa
 - Pratique voie/bloc (check-in, club uniquement) : `Checkin.pratique` (défaut voie). Bloc = couleurs `COULEURS_BLOC` (jaune → rose), objectif `profile.objectifBloc` (défaut rouge), bornées au jaune/rose, sans `niveau` (donc pas de journal voie).
 - Planning validé (après bilan et voie max mardi / volume jeudi) : lundi J2 allégé (blocage, front lever, dips), mercredi repos complet, vendredi J1 doigts et 1RM, samedi renforcement, dimanche J3 endurance des doigts. Le fingerboard n'est plus le lundi : il est au vendredi, à trois jours de la voie max, pour ne pas charger les doigts deux jours de suite.
 - Poutre : plan 8 semaines inspiré de Rocklands (répétitions 7 s/3 s S1-3, récup S4, suspensions max 10 s S5-7, test 10 s S8) mappé sur les 12 semaines du cycle dans `fingerSpec`. Le vendredi, le lest utilisé est noté (`db.finger`) ; le dimanche, `enduranceDoigtsSpec` enchaîne cluster, 7"/3" et 3"/3" avec 3 min de repos entre séries et entre exercices (protocoles 7/3 courants : 2-3 min entre positions, ~3 min entre séries). Le leste du 3"/3" (20 mm) vient de la charge max 5 s sur 20 mm (`profile.lestDoigts` ou bilan test 2), jamais de la 1RM traction : `0,9 × (PDC + max doigts) − PDC`. Progression `onoff3Next` : +2,5 kg après 2 dimanches réussis d'affilée, −2,5 kg au premier échec, un seul résultat par date (`profile.onoff3LastDate`). Blocage 2 bras 90° (lundi) : même règle, avec `profile.lestBlocage`, `blocageSerie`, `blocageLastDate`.
-- `restDelta` ignore les séances d'intensité avec moins de 3 voies (`surmenage.ts`, « il faut ≥2 intervalles »).
 
 ## Pièges TypeScript / React
 
